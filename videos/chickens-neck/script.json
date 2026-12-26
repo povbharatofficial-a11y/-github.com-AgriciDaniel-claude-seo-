@@ -1,0 +1,701 @@
+{
+ "title": "The 22 km Strip Holding India Together",
+ "scenes": [
+  {
+   "chapter": "The strip",
+   "narration": "This strip of land is about twenty-two kilometres wide. Cut it, and eight Indian states lose their only land link to the rest of the country.",
+   "props": {
+    "kicker": {
+     "text": "India's weakest link"
+    },
+    "camera": [
+     {
+      "at": 0,
+      "place": "neck",
+      "span": 1.0
+     },
+     {
+      "at": 0.05,
+      "place": "neck",
+      "span": 0.72,
+      "dur": 3.4
+     },
+     {
+      "at": "Cut+0.7",
+      "place": [
+       91.2,
+       25.6
+      ],
+      "span": 9.5,
+      "dur": 1.7
+     }
+    ],
+    "layers": [
+     {
+      "type": "border",
+      "geo": "Nepal",
+      "at": 0,
+      "dur": 0.01,
+      "color": "white",
+      "end": "Cut+0.9"
+     },
+     {
+      "type": "border",
+      "geo": "Bangladesh",
+      "at": 0,
+      "dur": 0.01,
+      "color": "white",
+      "end": "Cut+0.9"
+     },
+     {
+      "type": "label",
+      "place": [
+       88.075,
+       26.7
+      ],
+      "text": "Nepal",
+      "at": 0.1,
+      "end": "Cut+0.6"
+     },
+     {
+      "type": "label",
+      "place": [
+       88.47,
+       26.45
+      ],
+      "text": "Bangladesh",
+      "at": 0.1,
+      "end": "Cut+0.6"
+     },
+     {
+      "type": "measure",
+      "from": "nepal-edge",
+      "to": "bangladesh-edge",
+      "at": "about",
+      "dur": 0.7,
+      "color": "yellow",
+      "end": "Cut+0.6"
+     },
+     {
+      "type": "cut",
+      "place": "neck",
+      "at": "Cut",
+      "r": 360,
+      "end": "Cut+0.8"
+     },
+     {
+      "type": "area",
+      "geo": "Northeast",
+      "at": "eight-0.1",
+      "color": "red"
+     },
+     {
+      "type": "ring",
+      "place": "neck",
+      "at": "eight+0.6",
+      "color": "yellow",
+      "r": 70
+     }
+    ],
+    "headline": [
+     {
+      "text": "22 KM|*WIDE*",
+      "at": "twenty-two",
+      "end": "Cut-0.05",
+      "size": 190
+     },
+     {
+      "text": "8 states.|*One link.*",
+      "at": "eight"
+     }
+    ],
+    "flash": [
+     "Cut"
+    ],
+    "shake": [
+     "Cut"
+    ]
+   }
+  },
+  {
+   "chapter": "The strip",
+   "narration": "It's called the Siliguri Corridor. Most people know it as the Chicken's Neck.",
+   "props": {
+    "camera": [
+     {
+      "at": 0,
+      "place": "india",
+      "span": 30
+     },
+     {
+      "at": 0.1,
+      "place": "neck",
+      "span": 3.2,
+      "dur": 2.2
+     }
+    ],
+    "layers": [
+     {
+      "type": "ring",
+      "place": "siliguri",
+      "at": "Siliguri",
+      "color": "red",
+      "r": 120
+     },
+     {
+      "type": "label",
+      "place": "siliguri",
+      "text": "Siliguri",
+      "at": "Corridor.",
+      "dy": 150,
+      "size": 74
+     }
+    ],
+    "headline": [
+     {
+      "text": "The Siliguri *Corridor*",
+      "at": "Siliguri",
+      "end": "Chicken's-0.1"
+     },
+     {
+      "text": "The Chicken's *Neck*",
+      "at": "Chicken's",
+      "size": 170
+     }
+    ],
+    "shake": [
+     "Neck."
+    ]
+   }
+  },
+  {
+   "chapter": "The strip",
+   "narration": "Nepal sits on one side. Bangladesh on the other. And Bhutan is just to the north.",
+   "props": {
+    "camera": [
+     {
+      "at": 0,
+      "place": "neck",
+      "span": 3.0
+     },
+     {
+      "at": 0.05,
+      "place": [
+       88.75,
+       26.35
+      ],
+      "span": 5.4,
+      "dur": 2.4
+     }
+    ],
+    "layers": [
+     {
+      "type": "area",
+      "geo": "Nepal",
+      "at": "Nepal",
+      "color": "orange"
+     },
+     {
+      "type": "area",
+      "geo": "Bangladesh",
+      "at": "Bangladesh",
+      "color": "green"
+     },
+     {
+      "type": "area",
+      "geo": "Bhutan",
+      "at": "Bhutan",
+      "color": "cyan"
+     },
+     {
+      "type": "label",
+      "place": [
+       87.35,
+       27.15
+      ],
+      "text": "Nepal",
+      "at": "Nepal",
+      "size": 92
+     },
+     {
+      "type": "label",
+      "place": [
+       89.2,
+       24.9
+      ],
+      "text": "Bangladesh",
+      "at": "Bangladesh",
+      "size": 92
+     },
+     {
+      "type": "label",
+      "place": [
+       90.3,
+       27.5
+      ],
+      "text": "Bhutan",
+      "at": "Bhutan",
+      "size": 92
+     },
+     {
+      "type": "ring",
+      "place": "neck",
+      "at": 0.1,
+      "color": "red",
+      "r": 80
+     }
+    ],
+    "headline": {
+     "text": "Squeezed by|*3 countries*",
+     "at": "other.-0.2"
+    }
+   }
+  },
+  {
+   "chapter": "The backstory",
+   "narration": "It wasn't always like this. Before 1947, trains to Assam ran straight through Bengal. Then Partition drew a border across the tracks.",
+   "say": "It wasn't always like this. Before nineteen forty-seven, trains to Assam ran straight through Bengal. Then Partition drew a border across the tracks.",
+   "props": {
+    "kicker": {
+     "text": "Before 1947"
+    },
+    "note": "Route shown schematically",
+    "camera": [
+     {
+      "at": 0,
+      "place": [
+       89.6,
+       25.2
+      ],
+      "span": 6.4
+     },
+     {
+      "at": 0.1,
+      "place": [
+       89.9,
+       24.7
+      ],
+      "span": 5.6,
+      "dur": 4
+     }
+    ],
+    "layers": [
+     {
+      "type": "area",
+      "geo": "Bangladesh",
+      "at": "border-0.1",
+      "dur": 0.5,
+      "color": "red"
+     },
+     {
+      "type": "route",
+      "stops": [
+       "kolkata",
+       "parbatipur",
+       "lalmonirhat",
+       "guwahati"
+      ],
+      "at": "trains",
+      "dur": 2.1,
+      "color": "yellow",
+      "cutAt": "border"
+     },
+     {
+      "type": "border",
+      "geo": "Bangladesh",
+      "at": "Partition",
+      "dur": 1.1,
+      "color": "red"
+     },
+     {
+      "type": "label",
+      "place": "kolkata",
+      "text": "Kolkata",
+      "at": "trains",
+      "dy": -10,
+      "size": 58,
+      "end": "border-0.1",
+      "dx": 150
+     },
+     {
+      "type": "label",
+      "place": "guwahati",
+      "text": "Assam",
+      "at": "Assam",
+      "dy": -70,
+      "size": 74
+     },
+     {
+      "type": "cut",
+      "place": [
+       88.75,
+       24.9
+      ],
+      "at": "border",
+      "r": 170
+     }
+    ],
+    "headline": [
+     {
+      "text": "One straight *railway*",
+      "at": "Before",
+      "end": "Then-0.1"
+     },
+     {
+      "text": "Then came *Partition*",
+      "at": "Then+0.1"
+     }
+    ],
+    "shake": [
+     "border"
+    ],
+    "flash": [
+     "border"
+    ]
+   }
+  },
+  {
+   "chapter": "The backstory",
+   "narration": "So India built a new line, through the neck. By 1950, trains were running again.",
+   "say": "So India built a new line, through the neck. By nineteen fifty, trains were running again.",
+   "props": {
+    "kicker": {
+     "text": "1950"
+    },
+    "note": "Route shown schematically",
+    "camera": [
+     {
+      "at": 0,
+      "place": [
+       89.9,
+       25.6
+      ],
+      "span": 5.6
+     },
+     {
+      "at": 0.1,
+      "place": [
+       90.0,
+       26.0
+      ],
+      "span": 5.4,
+      "dur": 3
+     }
+    ],
+    "layers": [
+     {
+      "type": "area",
+      "geo": "Bangladesh",
+      "at": 0,
+      "dur": 0.01,
+      "color": "red"
+     },
+     {
+      "type": "route",
+      "stops": [
+       "kishanganj",
+       "siliguri",
+       "alipurduar",
+       "fakiragram",
+       "guwahati"
+      ],
+      "at": "built",
+      "dur": 2.8,
+      "color": "green",
+      "style": "solid"
+     },
+     {
+      "type": "label",
+      "place": "siliguri",
+      "text": "Siliguri",
+      "at": "through",
+      "dy": -60,
+      "size": 62
+     },
+     {
+      "type": "label",
+      "place": "guwahati",
+      "text": "Assam",
+      "at": "neck.+0.3",
+      "dy": -60,
+      "size": 74
+     },
+     {
+      "type": "label",
+      "place": [
+       89.2,
+       25.1
+      ],
+      "text": "East Pakistan",
+      "at": 0.2,
+      "size": 60
+     }
+    ],
+    "headline": {
+     "text": "The *Assam Rail Link*",
+     "at": "new"
+    }
+   }
+  },
+  {
+   "chapter": "The danger",
+   "narration": "In 2017, the danger felt real. Indian and Chinese troops faced off at Doklam, for seventy-three days.",
+   "say": "In twenty seventeen, the danger felt real. Indian and Chinese troops faced off at Doklam, for seventy-three days.",
+   "props": {
+    "kicker": {
+     "text": "Summer 2017"
+    },
+    "camera": [
+     {
+      "at": 0,
+      "place": [
+       88.9,
+       26.4
+      ],
+      "span": 4.2
+     },
+     {
+      "at": 0.2,
+      "place": [
+       88.75,
+       26.95
+      ],
+      "span": 1.75,
+      "dur": 2.8
+     }
+    ],
+    "layers": [
+     {
+      "type": "border",
+      "geo": "Bhutan",
+      "at": 0,
+      "dur": 0.01,
+      "color": "cyan"
+     },
+     {
+      "type": "ring",
+      "place": "doklam",
+      "at": "faced",
+      "color": "red",
+      "r": 130
+     },
+     {
+      "type": "label",
+      "place": "doklam",
+      "text": "Doklam",
+      "at": "Doklam",
+      "dy": -130,
+      "size": 96
+     },
+     {
+      "type": "label",
+      "place": "siliguri",
+      "text": "Siliguri",
+      "at": 0.4,
+      "dy": 52,
+      "size": 60,
+      "dot": true
+     },
+     {
+      "type": "label",
+      "place": [
+       89.32,
+       27.12
+      ],
+      "text": "Bhutan",
+      "at": 0.6,
+      "size": 60,
+      "color": "cyan"
+     }
+    ],
+    "headline": {
+     "text": "India vs China|*face-off*",
+     "at": "Indian",
+     "end": "seventy-three-0.15"
+    },
+    "stat": {
+     "value": 73,
+     "suffix": " DAYS",
+     "caption": "Standoff at Doklam",
+     "at": "seventy-three",
+     "y": 0.13
+    },
+    "shake": [
+     "faced"
+    ]
+   }
+  },
+  {
+   "chapter": "The fix",
+   "narration": "Now India plans to go underground, with a rail line of about thirty-six kilometres, built to keep this link alive.",
+   "props": {
+    "kicker": {
+     "text": "The plan"
+    },
+    "note": "Alignment shown schematically",
+    "camera": [
+     {
+      "at": 0,
+      "place": "neck",
+      "span": 1.5
+     },
+     {
+      "at": 0.1,
+      "place": [
+       88.27,
+       26.5
+      ],
+      "span": 0.85,
+      "dur": 3
+     }
+    ],
+    "layers": [
+     {
+      "type": "border",
+      "geo": "Nepal",
+      "at": 0,
+      "dur": 0.01,
+      "color": "white"
+     },
+     {
+      "type": "border",
+      "geo": "Bangladesh",
+      "at": 0,
+      "dur": 0.01,
+      "color": "white"
+     },
+     {
+      "type": "route",
+      "stops": [
+       "dumdangi",
+       "bagdogra"
+      ],
+      "at": "underground,",
+      "dur": 2,
+      "color": "yellow"
+     },
+     {
+      "type": "label",
+      "place": "bagdogra",
+      "text": "Bagdogra",
+      "at": "rail",
+      "dy": -60,
+      "size": 60
+     },
+     {
+      "type": "label",
+      "place": [
+       87.98,
+       26.52
+      ],
+      "text": "Nepal",
+      "at": 0.2,
+      "size": 54
+     },
+     {
+      "type": "label",
+      "place": [
+       88.5,
+       26.42
+      ],
+      "text": "Bangladesh",
+      "at": 0.2,
+      "size": 54
+     }
+    ],
+    "headline": {
+     "text": "Go *underground*",
+     "at": "underground,",
+     "size": 170,
+     "end": "thirty-six-0.15"
+    },
+    "stat": {
+     "value": 36,
+     "suffix": " KM",
+     "caption": "Underground rail line",
+     "at": "thirty-six",
+     "y": 0.13
+    }
+   }
+  },
+  {
+   "chapter": "The fix",
+   "narration": "One border, drawn in about five weeks. And almost eighty years later, India is still building its way around it.",
+   "props": {
+    "camera": [
+     {
+      "at": 0,
+      "place": "neck",
+      "span": 1.1
+     },
+     {
+      "at": 0.1,
+      "place": [
+       89.6,
+       25.2
+      ],
+      "span": 7.5,
+      "dur": 3
+     },
+     {
+      "at": "India-0.4",
+      "place": [
+       90.6,
+       26.0
+      ],
+      "span": 8.6,
+      "dur": 3
+     }
+    ],
+    "layers": [
+     {
+      "type": "border",
+      "geo": "Bangladesh",
+      "at": "border,",
+      "dur": 1.8,
+      "color": "red",
+      "end": "eighty"
+     },
+     {
+      "type": "area",
+      "geo": "Northeast",
+      "at": "eighty",
+      "color": "yellow"
+     },
+     {
+      "type": "ring",
+      "place": "neck",
+      "at": "India",
+      "color": "red",
+      "r": 110
+     }
+    ],
+    "headline": [
+     {
+      "text": "1 border.|*5 weeks.*",
+      "at": "border,",
+      "end": "And-0.1"
+     },
+     {
+      "text": "80 years of|*workarounds*",
+      "at": "eighty"
+     }
+    ],
+    "shake": [
+     "India"
+    ]
+   }
+  }
+ ],
+ "description": "Eight Indian states hang on to the rest of the country by a strip about 22 km wide: the Siliguri Corridor, or Chicken's Neck. How Partition created it, why Doklam made it urgent, and what India plans next.\n\nMap: Natural Earth, AWS Terrain Tiles (SRTM, GMTED2010, ETOPO1). Rail routes are schematic.",
+ "tags": [
+  "Siliguri Corridor",
+  "Chicken's Neck",
+  "India geography",
+  "Northeast India",
+  "Doklam",
+  "Partition 1947",
+  "geopolitics",
+  "map explained"
+ ]
+}

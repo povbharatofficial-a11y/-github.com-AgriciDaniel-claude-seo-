@@ -1,0 +1,15 @@
+{
+  "name": "video-with-code",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "video": "node pipeline.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  },
+  "devDependencies": {
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+.env
+.venv/
+models
+out/
+*.pdf
+videos/*/scenes/
+videos/*/*.mp4
+videos/*/*.wav
+videos/*/*.png

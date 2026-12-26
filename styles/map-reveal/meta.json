@@ -1,0 +1,1 @@
+{ "id": "map-reveal", "name": "Map Reveal", "palette": { "background": "#0A1E3F", "foreground": "#FFFFFF", "accent": "#FF2A1A", "muted": "#9FB3CC" }, "fonts": ["Anton", "Inter"] }
