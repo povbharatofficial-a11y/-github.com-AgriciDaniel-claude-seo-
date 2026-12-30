@@ -13,5 +13,7 @@ Sources: E. J. Buck, *Simla Past and Present* (1904); J. Bateman, *Life of Danie
 AI-generated clips (church shots guided by reference photos) cut to the same voice, captions and sound. The clips are not in the repository.
 
 - `frames.sh` turns each shot into 60 fps frames in one folder per shot, plus `counts.json` (`{"shot": frame count}`)
-- Picture: `FRAMES=<frames folder> PAGE=real.html OUT=<out> node render.mjs video 4`; then join with `mix.wav`
-- The people are fictional; the reel carries an "AI चित्रण" label
+- `opening.py` joins the flight over Shimla and the fly-in into one speed-ramped opening
+- Picture: `DUR=58.4 FRAMES=<frames folder> PAGE=real.html OUT=<out> node render.mjs video 4`
+- Sound: EQ and compress the voice, `python audio.py voice-clear.wav mix-clear.wav clear`, then `python lead.py mix-clear.wav mix-v3.wav`
+- The people are fictional and the pictures are AI-generated

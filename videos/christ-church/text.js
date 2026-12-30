@@ -17,7 +17,7 @@ const io = (t, a, b, i = .3, o = .25) => Math.min(prog(t, a, a + i), 1 - prog(t,
 const shade = (g, y, h, a, down) => { const r = g.createLinearGradient(0, y, 0, y + h); r.addColorStop(down ? 0 : 1, `rgba(3,7,14,${a})`); r.addColorStop(down ? 1 : 0, 'rgba(3,7,14,0)'); g.fillStyle = r; g.fillRect(0, y, W, h); };
 export function drawText(g, t, CUTS, label = '3D चित्रण', real = false) { shade(g, 0, 620, real ? .28 : .5, true); shade(g, 1150, 770, real ? .42 : .62, false); const ti = (s, y, sz, a, b, o = {}) => txt(g, s, 540, y, sz, { a: io(t, a, b, .12, .15), k: back(prog(t, a, a + .3)), ...o }), pl = (s, y, sz, a, b, o = {}) => pill(g, s, 540, y, sz, { a: io(t, a, b, .12, .15), k: back(prog(t, a, a + .3)), ...o });
   // hook
-  ti('चर्च में पादरी', real ? 1120 : 330, 118, real ? 1.75 : -.4, real ? 3.1 : 2.2); ti('भड़क गए!', real ? 1270 : 480, 158, real ? 2.1 : -.2, real ? 3.1 : 2.2, { fill: YEL }); ti('वजह?', 330, 100, real ? 3.1 : 2.25, real ? 4.35 : 4.0); ti('औरतों का फैशन!', 460, 128, real ? 3.2 : 2.75, real ? 4.35 : 4.0, { fill: YEL }); ti('पूरा भाषण!', real ? 1230 : 330, 138, 4.4, 5.8, { fill: YEL }); ti('फिर अगले संडे…', 330, 118, 5.85, 8.38);
+  ti('चर्च में पादरी', real ? 1120 : 330, 118, real ? 1.85 : -.4, real ? 3.2 : 2.2); ti('भड़क गए!', real ? 1270 : 480, 158, real ? 2.3 : -.2, real ? 3.2 : 2.2, { fill: YEL }); ti('वजह?', 330, 100, real ? 3.2 : 2.25, real ? 4.35 : 4.0); ti('औरतों का फैशन!', 460, 128, real ? 3.35 : 2.75, real ? 4.35 : 4.0, { fill: YEL }); ti('पूरा भाषण!', real ? 1230 : 330, 138, 4.4, 5.8, { fill: YEL }); ti('फिर अगले संडे…', 330, 118, 5.85, 8.38);
   // place, small church
   pl('क्राइस्ट चर्च, शिमला', 300, 72, 8.9, 10.1, { edge: YEL }); ti('पहले: छोटा चर्च', 330, 108, 10.5, 13.95); ti('जगह कम पड़ी!', 460, 100, 12.95, 13.95, { fill: YEL });
   // stone
@@ -35,7 +35,7 @@ export function drawText(g, t, CUTS, label = '3D चित्रण', real = fal
   // end card
   if (t > 50.45) { ti('क्राइस्ट चर्च, शिमला', real ? 1180 : 300, 96, 50.7, 99); ti('नींव 1844 · पवित्रीकरण 1857', real ? 1265 : 390, 56, 51.1, 99, { fill: YEL }); const a = prog(t, 54.5, 54.8); ti('POV भारत', 1430, 120, 54.5, 99, { fill: YEL }); txt(g, 'स्रोत: Buck (1904), Life of Daniel Wilson', 540, 1520, 38, { a: a * .9, w: 600, line: 5 }); }
   const c = t < 54.45 && CAPS.find((c) => t >= c[0][1] - .05 && t < c.end); if (c) { let s = 84; font(g, s); const ws = () => c.map((w) => g.measureText(w[0]).width), sp = 24; let m = ws(), tot = m.reduce((a, b) => a + b, 0) + sp * (c.length - 1); if (tot > 900) { s *= 900 / tot; font(g, s); m = ws(); tot = m.reduce((a, b) => a + b, 0) + sp * (c.length - 1); } let x = 540 - tot / 2; const k = lerp(.86, 1, easeOut(prog(t, c[0][1] - .05, c[0][1] + .12))); c.forEach((w, i) => { const on = t >= w[1] - .03 && (i === c.length - 1 || t < c[i + 1][1] - .03); txt(g, w[0], x + m[i] / 2, 1430, s, { fill: on ? YEL : '#fff', k, line: s * .2 }); x += m[i] + sp; }); }
-  if (t < 54.4) txt(g, label, 540, 1540, 34, { w: 600, line: 4, a: .6 });
+  if (label && t < 54.4) txt(g, label, 540, 1540, 34, { w: 600, line: 4, a: .6 });
   // a quick flash on each change of place
   for (const [c] of CUTS) if (c && t >= c && t < c + .1) { g.fillStyle = `rgba(255,246,225,${.5 * (1 - (t - c) / .1)})`; g.fillRect(0, 0, W, H); }
-  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, W, 8); g.fillStyle = YEL; g.fillRect(0, 0, W * t / 57.4, 8); }
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, W, 8); g.fillStyle = YEL; g.fillRect(0, 0, W * Math.max(0, t) / 57.4, 8); }

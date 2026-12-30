@@ -1,5 +1,5 @@
 """Music bed and sound effects made from numbers (nothing to license), mixed under the voice.
-usage: python audio.py voice.wav out.wav"""
+usage: python audio.py voice.wav out.wav [clear]   (clear: voice well in front, quieter music)"""
 import sys, wave, numpy as np
 SR = 44100; DUR = 57.4; N = int(SR * DUR); t = np.arange(N) / SR; rng = np.random.default_rng(4); fx = np.zeros((N, 2)); mus = np.zeros((N, 2))
 def band(x, lo, hi):
@@ -53,6 +53,6 @@ for k in range(int(DUR / beat)):
     else: y = x[: int(.1 * SR)]; add(mus, a, band(rng.normal(size=len(y)), 1200, 6000) * np.exp(-45 * y), .09)
     y = x[: int(.04 * SR)]; add(mus, a + beat / 2, band(rng.normal(size=len(y)), 6000, 14000) * np.exp(-95 * y), .05)
 with wave.open(sys.argv[1]) as w: v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768; assert w.getframerate() == SR and w.getnchannels() == 1
-v = np.pad(v, (0, max(0, N - len(v))))[:N]; v /= np.abs(v).max(); w = int(.12 * SR); level = np.sqrt(np.convolve(v ** 2, np.ones(w) / w, 'same')); duck = 1 - .5 * np.clip(level / .1, 0, 1); duck = np.convolve(duck, np.ones(w) / w, 'same')[:, None]
-fade = np.clip((DUR - t) / 1.1, 0, 1)[:, None]; mix = (mus * .62 + fx * .6) * duck * fade + v[:, None] * .92; mix = np.tanh(mix * 1.05); mix /= np.abs(mix).max() / .94
+v = np.pad(v, (0, max(0, N - len(v))))[:N]; v /= np.abs(v).max(); w = int(.12 * SR); level = np.sqrt(np.convolve(v ** 2, np.ones(w) / w, 'same')); CLEAR = 'clear' in sys.argv; duck = 1 - (.68 if CLEAR else .5) * np.clip(level / .1, 0, 1); duck = np.convolve(duck, np.ones(w) / w, 'same')[:, None]
+fade = np.clip((DUR - t) / 1.1, 0, 1)[:, None]; mix = (mus * (.4 if CLEAR else .62) + fx * (.36 if CLEAR else .6)) * duck * fade + v[:, None] * .92; mix = np.tanh(mix * 1.05); mix /= np.abs(mix).max() / .94
 with wave.open(sys.argv[2], 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
