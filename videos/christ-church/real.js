@@ -13,6 +13,6 @@ export const EDIT = [[-LEAD, 'opening', 0, 1, 1, 1], [2.4667, 'vicar', .02, 1, 1
   [50.45, 'snow', 0, 1, 1, 1.05], [54.45, 'evening', .4, 1, 1, 1.05]];
 const FLASH = [[0], [8.4], [10.12], [18.93], [21.13], [23.33], [30.2], [33.2], [37.7], [41.55], [50.45]];
 window.shot = async (T, k = .98) => { const t = T - LEAD, i = EDIT.findLastIndex((e) => t >= e[0]), [a, n, p, q, z0, z1] = EDIT[i], b = EDIT[i + 1]?.[0] ?? 57.4, u = clamp((t - a) / (b - a), 0, 1);
-  if (!n) { g.fillStyle = '#0a1018'; g.fillRect(0, 0, W, H); } else { const f = Math.min(N[n] - 1, n === 'opening' ? Math.round((t - a) * 30) : Math.round(lerp(p, q, u) * (N[n] - 1))), im = await createImageBitmap(await (await fetch(`frames/${n}/${String(f).padStart(4, '0')}.jpg`)).blob()), z = lerp(z0, z1, ease(u)) * (a <= 2.5 ? 1 : 1 + .05 * Math.exp(-(t - a) * 14));
+  if (!n) { g.fillStyle = '#0a1018'; g.fillRect(0, 0, W, H); } else { const f = Math.min(N[n] - 1, n === 'opening' || n === 'day' ? Math.round((t - a) * 30) : Math.round(lerp(p, q, u) * (N[n] - 1))), im = await createImageBitmap(await (await fetch(`frames/${n}/${String(f).padStart(4, '0')}.jpg`)).blob()), z = lerp(z0, z1, ease(u)) * (a <= 2.5 ? 1 : 1 + .05 * Math.exp(-(t - a) * 14));
     g.filter = 'saturate(1.05) contrast(1.03)'; g.drawImage(im, W / 2 - W * z / 2, H * .45 - H * .45 * z, W * z, H * z); g.filter = 'none'; im.close(); }
   drawText(g, t, FLASH, '', true); return out.toDataURL('image/jpeg', k); }; window.ready = true;

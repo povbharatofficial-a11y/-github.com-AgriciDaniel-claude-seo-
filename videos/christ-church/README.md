@@ -19,5 +19,5 @@ AI-generated clips (church shots guided by reference photos) cut to the same voi
 - The people are fictional and the pictures are AI-generated
 
 ### HD version (in progress)
-- `hd.py` sharpens each clip, `hdframes.sh` turns the result into 60 fps shots, then `opening.py <frames> 4.4667`
+- `hd.py` sharpens each clip, `hdframes.sh` turns the result into 60 fps shots, then `opening.py <hd> <frames>`
 - The reel now has two seconds of flight before the voice: render with `DUR=59.4`
