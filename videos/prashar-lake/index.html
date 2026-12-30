@@ -32,9 +32,9 @@ await Promise.all(['700 40px Deva', '40px Title'].map((f) => document.fonts.load
 // 1. THE SCENE. Units are about a metre. Lake centre at the origin, water at y = 0.
 //    +x is right, -z is the back ridge, the temple stands back right.
 // ---------------------------------------------------------------------------
-const SHOTS = [5.6, 8.3, 10.4, 8.7, 7.2, 8.6, 7.3, 6.9], START = SHOTS.reduce((a, d) => [...a, a.at(-1) + d], [0]);
+const SHOTS = [4.4, 6.2, 8.6, 8.0, 5.2, 7.2, 6.3, 6.1], START = SHOTS.reduce((a, d) => [...a, a.at(-1) + d], [0]);
 const DURATION = START.at(-1), LEVELS = ['Final'];
-const STRIKE = 6.15, UNDER = 4.1;           // shot 3: the rod hits the ground. shot 6: the camera goes under water
+const STRIKE = 5.95, UNDER = 3.5;           // shot 3: the rod hits the ground. shot 6: the camera goes under water
 
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a;
   x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
@@ -47,20 +47,21 @@ function ridge(x, y, o = 7) { let s = 0, a = .5, w = 1; for (let k = 0; k < o; k
 const bump = (x, z, a, b, rx, rz) => exp(-(((x - a) / rx) ** 2) - ((z - b) / rz) ** 2);
 
 // ---- the shape of the valley
-const shoreR = (a) => (1 + .05 * sin(3 * a + 1) + .03 * sin(7 * a + 2) + .018 * sin(13 * a) + .012 * sin(23 * a + 1)) / sqrt((cos(a) / 44) ** 2 + (sin(a) / 31) ** 2);
+const TIP = .42, shoreR = (a) => { const c = cos(a - TIP); return (31 + 15 * max(0, c) ** 5 + 3 * max(0, -c) ** 2 - 3.5 * max(0, cos(a - TIP - 1.5)) ** 3) * (1 + .018 * sin(5 * a + 1) + .016 * sin(11 * a + 2) + .013 * sin(19 * a) + .012 * sin(31 * a + 1) + .008 * sin(47 * a)); };
+const marshW = (a) => 6 + 8.5 * step(-.5, .8, cos(a - .75));       // the flat green band, widest on the front right
 const shore = (x, z) => hypot(x, z) - shoreR(atan2(z, x));       // below 0 = in the lake
-const TEMPLE = { x: 47, z: -37, y: 3.2, ry: -.32 };
-const ridgeZ = (x) => -128 - 10 * sin(x * .02 + 1), ridgeH = (x) => 33 + 8 * sin(x * .021 + 2.2) + 5 * fbm(x * .05, 3) + 21 * exp(-(((x + 78) / 26) ** 2)) - .05 * max(0, x);
+const TEMPLE = { x: 39, z: -36, y: 2.6, ry: -.30 };
+const ridgeZ = (x) => -128 - 10 * sin(x * .02 + 1), ridgeH = (x) => 33 + 8 * sin(x * .021 + 2.2) + 5 * fbm(x * .05, 3) + 24 * exp(-(((x + 56) / 24) ** 2)) - .05 * max(0, x);
 function H(x, z) {
   const r = hypot(x, z), d = shore(x, z), n = fbm(x * .035 + 4, z * .035 + 9);
   if (d < 5) return .55 - 9 * step(4.5, -20, d);
-  let y = .55 + 1.1 * step(4.5, 26, d);
+  const mw = marshW(atan2(z, x)); let y = .55 + 1.1 * step(mw + 1, mw + 20, d);
   const zr = ridgeZ(x), zf = -58, up = clamp((zf - z) / (zf - zr));
   let back = ridgeH(x) * (up * .55 + .45 * up * up) + (n - .5) * 15 * up; if (z < zr) back = ridgeH(x) + (n - .5) * 15 - (zr - z) * .75;
   const left = 34 * step(-52, -175, x) * (.7 + .6 * n) - max(0, -x - 190) * .7, right = 25 * step(84, 190, x) * (.6 + .8 * n) - max(0, x - 205) * .6;
   const front = 36 * step(46, 135, z) * (.8 + .4 * n) - max(0, z - 150) * .75;
   y += max(back, 0) * (z < zr ? 1 : 1) + (z < zr ? back - max(back, 0) : 0) + left * step(-150, -90, z) + right + front;
-  y += (fbm(x * .11, z * .11, 4) - .5) * 5 * step(12, 50, d) + (ridge(x * .06, z * .06, 4) - .3) * 7 * step(.35, .8, up + step(60, 120, z)) ;
+  y += (fbm(x * .11, z * .11, 4) - .5) * 5 * step(20, 58, d) + (ridge(x * .06, z * .06, 4) - .3) * 5 * step(.35, .8, up + step(60, 120, z)) ;
   const td = max(abs((x - TEMPLE.x - 10)) - 31, abs(z - TEMPLE.z - 1) - 16); y = mix(TEMPLE.y, y, step(0, 16, td));
   if (r < 230) return y;
   const rr = .6 * ridge(x * .0012 + 3.7, z * .0012 + 1.2) + .45 * fbm(x * .0018 + 1.7, z * .0018, 7), bk = step(.0, .7, -z / r);
@@ -91,10 +92,10 @@ const MAP = 170;                              // the painted map covers +-170 m
 function groundMap() { return canvasTex(2048, 2048, (g, W) => {
   const X = (x) => (x / MAP * .5 + .5) * W, S = W / MAP / 2; g.fillStyle = '#000'; g.fillRect(0, 0, W, W); g.lineCap = g.lineJoin = 'round';
   const line = (pts, w, c) => { g.strokeStyle = c; g.lineWidth = w * S; g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(X(x), X(z)) : g.moveTo(X(x), X(z))); g.stroke(); };
-  const ring = (o, w, c) => { const p = []; for (let i = 0; i <= 200; i++) { const a = i / 200 * 2 * PI, r = shoreR(a) * .5 + shoreR(a + .1) * .25 + shoreR(a - .1) * .25 + o + sin(a * 5) * .7; p.push([cos(a) * r, sin(a) * r]); } line(p, w, c); };
-  ring(3.4, 9, 'rgb(0,130,0)'); ring(2, 5, 'rgb(0,255,0)'); g.filter = 'blur(2px)'; ring(10.5, 1.9, 'rgb(150,0,0)'); ring(11.6, .7, 'rgb(230,0,0)');
+  const ring = (o, w, c) => { const p = []; for (let i = 0; i <= 200; i++) { const a = i / 200 * 2 * PI, r = shoreR(a) * .5 + shoreR(a + .1) * .25 + shoreR(a - .1) * .25 + marshW(a) + o - 2 + sin(a * 5) * .6; p.push([cos(a) * r, sin(a) * r]); } line(p, w, c); };
+  g.fillStyle = 'rgb(0,255,0)'; g.beginPath(); for (let i = 0; i <= 300; i++) { const a = i / 300 * 2 * PI, q = shoreR(a) + marshW(a); i ? g.lineTo(X(cos(a) * q), X(sin(a) * q)) : g.moveTo(X(cos(a) * q), X(sin(a) * q)); } g.fill(); g.filter = 'blur(3px)'; ring(4.6, 4.6, 'rgb(170,0,0)'); g.filter = 'blur(1px)'; ring(4.4, 1.1, 'rgb(250,0,0)');
   const wig = (a, b, n, amp, s) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, f = sin(t * PI); o.push([mix(a[0], b[0], t) + (vn(t * 7 + s, s) - .5) * amp * f, mix(a[1], b[1], t) + (vn(t * 7 + s, s + 9) - .5) * amp * f]); } return o; };
-  line(wig([38, -50], [-22, -122], 60, 26, 3), 1.7, 'rgb(255,0,0)'); line(wig([-22, -122], [-74, -128], 30, 8, 5), .9, 'rgb(190,0,0)'); line(wig([84, -30], [160, -52], 50, 13, 8), 1.6, 'rgb(255,0,0)'); line(wig([78, -46], [92, -118], 50, 22, 12), 1.1, 'rgb(230,0,0)'); line(wig([-46, -20], [-120, -80], 40, 18, 15), .8, 'rgb(150,0,0)'); line(wig([20, 45], [70, -14], 40, 12, 17), 1, 'rgb(130,0,0)');
+  line(wig([33, -52], [-20, -124], 60, 24, 3), 1.7, 'rgb(255,0,0)'); line(wig([-20, -124], [-54, -128], 30, 8, 5), .9, 'rgb(190,0,0)'); line(wig([84, -30], [160, -52], 50, 13, 8), 1.6, 'rgb(255,0,0)'); line(wig([78, -46], [92, -118], 50, 22, 12), 1.1, 'rgb(230,0,0)'); line(wig([-46, -20], [-120, -80], 40, 18, 15), .8, 'rgb(150,0,0)'); line(wig([52, 28], [80, -16], 40, 10, 17), 1, 'rgb(130,0,0)');
   g.filter = 'none'; }); }
 function ground() {
   const NA = 640, NR = 330, pos = new Float32Array((NA + 1) * (NR + 1) * 3), idx = [];
@@ -107,12 +108,13 @@ function ground() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN; uniform sampler2D uMap; uniform vec3 uGrass;\n' + GLSL_N).replace('#include <color_fragment>', `
       float r = length(vW.xz), mid = f3(vW.xz * .05 + 9.), fine = f3(vW.xz * .9) * .55 + f3(vW.xz * 3.7) * .45, tuft = f3(vW.xz * vec2(.33, .33) + vW.y * .2), slope = 1. - normalize(vN).y;
       vec3 mp = texture2D(uMap, vW.xz / ${MAP * 2}. * vec2(1., -1.) + .5).rgb * step(max(abs(vW.x), abs(vW.z)), ${MAP}.);
-      vec3 c = mix(vec3(.045, .075, .016), vec3(.125, .15, .036), mid * .65 + tuft * .5) * (.45 + 1.05 * fine);
-      c = mix(c, vec3(.17, .145, .05) * (.55 + .8 * fine), smoothstep(.52, .72, tuft) * .55);
+      vec3 c = mix(vec3(.052, .098, .018), vec3(.145, .20, .042), mid * .65 + tuft * .5) * (.45 + 1.05 * fine);
+      c = mix(c, vec3(.20, .19, .06) * (.55 + .8 * fine), smoothstep(.55, .78, tuft) * .4);
+      c *= .72 + .56 * smoothstep(.25, .75, f3(vW.xz * .018 + 3.));
       float rock = smoothstep(.30, .46, slope + (tuft - .5) * .34) * step(r, 420.);
       c = mix(c, vec3(.115, .10, .082) * (.35 + 1.3 * f3(vW.xz * .5 + vW.y * .8)), rock * .85);
-      c = mix(c, vec3(.058, .085, .017) * (.5 + fine), mp.g);
-      c = mix(c, vec3(.27, .215, .155) * (.6 + .7 * fine), smoothstep(.2, .8, mp.r + (fine - .5) * .5) * mp.r);
+      c = mix(c, vec3(.050, .098, .018) * (.45 + .75 * fine + .35 * tuft), mp.g);
+      c = mix(c, vec3(.27, .185, .115) * (.6 + .7 * fine), smoothstep(.2, .8, mp.r + (fine - .5) * .5) * mp.r);
       c = mix(c, vec3(.022, .024, .014), smoothstep(.5, -1.2, vW.y) * step(r, 60.));
       float wood = smoothstep(.40, .56, ff(vW.xz * .011) * .6 + ff(vW.xz * .05) * .45);
       c = mix(c, mix(vec3(.06, .075, .03), vec3(.018, .034, .016), wood) * (.6 + tuft), smoothstep(260., 460., r));
@@ -140,8 +142,8 @@ function water() {
         vec2 rp = vec2(f3(p * vec2(.9, 1.6) + uT * vec2(.35, .2)) - .5, f3(p * vec2(1.1, 1.9) - uT * vec2(.2, .33) + 7.) - .5) * (.4 + patchy);
         float rr = length(p - vec2(-8., 24.)); float wv = sin(rr * 1.1 - uT * 6.) * exp(-rr * .035) * uRip;
         vec2 uv = vUv4.xy / vUv4.w + rp * vec2(.012, .03) * (.35 + calm * .65) + wv * .012;
-        vec3 refl = texture2D(tDiffuse, uv).rgb; vec3 v = normalize(cameraPosition - vW); float fr = .06 + .94 * pow(1. - max(v.y, 0.), 2.6); fr = clamp(fr * 1.25 + .14, 0., 1.);
-        vec3 c = mix(uDeep * (.8 + .5 * patchy), refl, fr) + uGlow * uRip * (.25 * max(wv, 0.) + .12 * exp(-rr * .1));
+        vec3 refl = texture2D(tDiffuse, uv).rgb; vec3 v = normalize(cameraPosition - vW); float fr = .06 + .94 * pow(1. - max(v.y, 0.), 2.6); fr = clamp(fr * 1.25 + .34, 0., 1.);
+        vec3 c = mix(uDeep * (.8 + .5 * patchy), refl * 1.12, fr) + uGlow * uRip * (.25 * max(wv, 0.) + .12 * exp(-rr * .1));
         gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
       }`.replace('gl_FragColor = vec4(c, 1.); #include', 'gl_FragColor = vec4(c, 1.);\n#include') } });
   Object.assign(w.material.uniforms, U); w.rotation.x = -PI / 2; scene.add(w); parts.water = w;
@@ -155,11 +157,11 @@ const swayMat = (o) => { const m = Std({ side: THREE.DoubleSide, vertexColors: t
       { vec3 o = instanceMatrix[3].xyz; float k = position.y * position.y * .1; transformed.x += sin(uT * 1.9 + o.x * .35 + o.z * .2) * k; transformed.z += cos(uT * 1.4 + o.z * .4) * k; }`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; return m; };
 const ISLE = 9.2, isleR = (a) => ISLE * (1 + .03 * sin(3 * a) + .025 * sin(5 * a + 2) + .015 * sin(11 * a));
 function plants() {
-  const rand = seeded(31), grass = swayMat({}), G = [col(0x7d9238), col(0x94a043), col(0x5e7a2c), col(0xa9a552)], pick = () => G[floor(rand() * 4)].clone().multiplyScalar(.55 + rand() * .5);
-  const ring = []; for (let i = 0; i < 9000; i++) { const a = rand() * 6.283, d = -1.6 + rand() * rand() * 10.5 + (sin(a * 6) + sin(a * 17)) * .5, r = shoreR(a) + d, x = cos(a) * r, z = sin(a) * r; ring.push([M(x, max(H(x, z), -.1) - .05, z, rand() * 6, 1.25 + rand() * .7, (d < 2 ? .95 : .55) + rand() * .5), pick()]); }
+  const rand = seeded(31), grass = swayMat({}), G = [col(0x6f9a38), col(0x8aa845), col(0x55802e), col(0x9caf50)], pick = () => G[floor(rand() * 4)].clone().multiplyScalar(.55 + rand() * .5);
+  const ring = []; for (let i = 0; i < 12000; i++) { const a = rand() * 6.283, d = -1.3 + rand() ** 1.35 * (marshW(a) + 1), r = shoreR(a) + d, x = cos(a) * r, z = sin(a) * r; ring.push([M(x, max(H(x, z), -.1) - .05, z, rand() * 6, 1.4 + rand() * .9, (d < 1.5 ? .7 : .34) + rand() * .32), pick().multiplyScalar(.62)]); }
   parts.ring = instanced(tuftGeo(1, 10), grass, ring);
   // near ground in front of the temple and on the foreground slope
-  const near = [], slope = []; for (let i = 0; i < 5200; i++) { const x = 8 + rand() * 88, z = -62 + rand() * 66; if (shore(x, z) < 11 || (abs(x - TEMPLE.x - 10) < 27 && abs(z - TEMPLE.z) < 13)) continue; near.push([M(x, H(x, z) - .03, z, rand() * 6, .8 + rand() * .7, .25 + rand() * .4), pick()]); }
+  const near = [], slope = []; for (let i = 0; i < 5200; i++) { const x = 8 + rand() * 88, z = -62 + rand() * 66; if (shore(x, z) < marshW(atan2(z, x)) + 3 || (abs(x - TEMPLE.x - 10) < 27 && abs(z - TEMPLE.z) < 13)) continue; near.push([M(x, H(x, z) - .03, z, rand() * 6, .8 + rand() * .7, .16 + rand() * .22), pick()]); }
   for (let i = 0; i < 9000; i++) { const x = -50 + rand() * 115, z = 52 + rand() ** .8 * 125, h = .9 + rand() * .9; slope.push([M(x, H(x, z) - .05, z, rand() * 6, h * 1.3, h * (.35 + .4 * rand()), h * 1.3), pick().multiplyScalar(.8)]); }
   parts.near = instanced(tuftGeo(2, 8), grass, near); parts.slope = instanced(tuftGeo(2, 7), grass, slope); parts.near.layers.set(1); parts.slope.layers.set(1);
   // the island: a low dome of turf with tall grass, all one group so it drifts as a piece
@@ -170,11 +172,11 @@ function plants() {
   const top = []; for (let i = 0; i < 3400; i++) { const a = rand() * 6.283, f = sqrt(rand()), r = isleR(a) * f * 1.0; top.push([M(cos(a) * r, .5 - .45 * f ** 6, sin(a) * r, rand() * 6, 1 + rand() * .7, (.55 + .75 * step(.75, .98, f)) * (.7 + rand() * .6)), pick().multiplyScalar(f > .85 ? .85 : 1.15)]); }
   instanced(tuftGeo(3, 9), grass, top, false, isle);
   // fence with little flags
-  const post = [], flag = [], fc = ['#c8281e', '#e2b322', '#2a5fae', '#e8e4da', '#2f8a4a'].map(col); for (let i = 0; i < 118; i++) { const a = i / 118 * 2 * PI, r = shoreR(a) * .6 + shoreR(a + .12) * .2 + shoreR(a - .12) * .2 + 8.4, x = cos(a) * r, z = sin(a) * r, y = H(x, z); post.push([M(x, y + .55, z, 0, .07, 1.2, .07)]); if (i % 3 === 0) flag.push([M(x + .3, y + 1.35, z, a, .5, .42, 1, 0, .1), fc[floor(rand() * 5)]]); }
+  const post = [], flag = [], fc = ['#c8281e', '#e2b322', '#2a5fae', '#e8e4da', '#2f8a4a'].map(col); for (let i = 0; i < 118; i++) { const a = i / 118 * 2 * PI, r = shoreR(a) * .6 + shoreR(a + .12) * .2 + shoreR(a - .12) * .2 + marshW(a) + .8, x = cos(a) * r, z = sin(a) * r, y = H(x, z); post.push([M(x, y + .55, z, 0, .07, 1.2, .07)]); if (i % 3 === 0) flag.push([M(x + .3, y + 1.35, z, a, .5, .42, 1, 0, .1), fc[floor(rand() * 5)]]); }
   parts.now = [instanced(new THREE.BoxGeometry(1, 1, 1), Std({ color: 0x4a3a2a }), post), instanced(new THREE.PlaneGeometry(1, 1), Std({ side: THREE.DoubleSide }), flag)];
   // rocks
   const rg = [0, 1, 2].map((k) => { const g = mergeVertices(new THREE.IcosahedronGeometry(1, 3).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = .62 + .75 * vn(x * 1.7 + y + 9 * k, z * 1.7 - y * 1.3) ; p.setXYZ(i, x * f, y * f * .8, z * f); } g.computeVertexNormals(); return g; }), rk = [[], [], []];
-  for (let i = 0; i < 9000; i++) { const x = -165 + rand() * 330, z = -150 + rand() * 330, d = shore(x, z), s = rand(), big = rand(); if (d < 16) continue; const e = 2, sl = hypot(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e), w = step(.36, .85, sl + (fbm(x * .05, z * .05) - .5) * .9); if (s > w * .55) continue; const k = .35 + 1.9 * big ** 3; rk[i % 3].push([M(x, H(x, z) - k * .28, z, rand() * 6, k * (1 + rand() * .7), k * (.6 + rand() * .7), k, (rand() - .5) * .8, .5), col(0x7d7466).multiplyScalar(.3 + rand() * .45)]); }
+  for (let i = 0; i < 9000; i++) { const x = -165 + rand() * 330, z = -150 + rand() * 330, d = shore(x, z), s = rand(), big = rand(); if (d < 24) continue; const e = 2, sl = hypot(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e), w = step(.36, .85, sl + (fbm(x * .05, z * .05) - .5) * .9); if (s > w * .55) continue; const k = .28 + 1.15 * big ** 3; rk[i % 3].push([M(x, H(x, z) - k * .28, z, rand() * 6, k * (1 + rand() * .7), k * (.6 + rand() * .7), k, (rand() - .5) * .8, .5), col(0x7d7466).multiplyScalar(.3 + rand() * .45)]); }
   rk.forEach((l, k) => instanced(rg[k], Std({ roughness: .95 }), l, true));
 }
 
@@ -185,10 +187,10 @@ function textures() {
   const slate = (base, sat) => canvasTex(1024, 1024, (g) => { const r = seeded(7); g.fillStyle = '#15110f'; g.fillRect(0, 0, 1024, 1024); const w = 64, h = 64;
     for (let j = 17; j >= -1; j--) for (let i = -1; i < 17; i++) { const x = i * w + (j & 1 ? w / 2 : 0), y = j * h - (r() * 7), v = .62 + r() * .55, b = base[floor(r() * base.length)]; const k = g.createLinearGradient(0, y, 0, y + h * 1.25); const f = (q) => `rgb(${b.map((c) => floor(c * v * q)).join()})`; k.addColorStop(0, f(.45)); k.addColorStop(.45, f(.95)); k.addColorStop(.93, f(1.18)); k.addColorStop(1, f(.6)); g.fillStyle = k; g.beginPath(); g.moveTo(x + 2, y); g.lineTo(x + w - 2, y); g.lineTo(x + w - 2 - r() * 3, y + h * 1.02); g.lineTo(x + w * .52, y + h * 1.24); g.lineTo(x + 3, y + h * 1.04); g.fill(); }
     speck(g, 1024, 1024, 5000, .22, 3); }, true);
-  tex.slate = slate([[104, 112, 120], [92, 96, 104], [124, 122, 118], [108, 100, 92]]); tex.shingle = slate([[118, 98, 80], [102, 86, 72], [134, 116, 98], [96, 88, 80]]);
-  tex.plank = canvasTex(1024, 512, (g) => { const r = seeded(9); for (let i = 0; i < 32; i++) { const v = .6 + r() * .6; g.fillStyle = `rgb(${floor(112 * v)},${floor(90 * v)},${floor(70 * v)})`; g.fillRect(i * 32, 0, 32, 512); g.fillStyle = 'rgba(12,6,3,.85)'; g.fillRect(i * 32, 0, 3, 512); } speck(g, 1024, 512, 2600, .2, 5); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(20,10,5,${r() * .3})`; g.fillRect(r() * 1024, r() * 512, 1.5, 30 + r() * 160); } }, true);
-  tex.wall = canvasTex(1024, 1024, (g) => { const r = seeded(12); g.fillStyle = '#1c1410'; g.fillRect(0, 0, 1024, 1024); for (let j = 0; j < 8; j++) { const y = j * 128; for (let x = -20; x < 1024;) { const w = 46 + r() * 90, v = .6 + r() * .5; for (const [yy, h] of [[y + 4, 38], [y + 45, 36]]) { const vv = v * (.85 + r() * .3); g.fillStyle = `rgb(${floor(138 * vv)},${floor(122 * vv)},${floor(102 * vv)})`; g.fillRect(x + r() * 8, yy, w - 4, h); } x += w; } const v = .8 + r() * .3; g.fillStyle = `rgb(${floor(88 * v)},${floor(66 * v)},${floor(48 * v)})`; g.fillRect(0, y + 84, 1024, 42); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, y + 122, 1024, 5); } speck(g, 1024, 1024, 5000, .25, 6); }, true);
-  tex.carve = canvasTex(512, 512, (g) => { const r = seeded(14); g.fillStyle = '#3f2e22'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 4; i++) { const x = i * 128; g.fillStyle = '#5c4431'; g.fillRect(x + 6, 10, 116, 492); g.fillStyle = '#120a07'; g.beginPath(); g.moveTo(x + 26, 470); g.lineTo(x + 26, 210); g.quadraticCurveTo(x + 28, 110, x + 64, 90); g.quadraticCurveTo(x + 100, 110, x + 102, 210); g.lineTo(x + 102, 470); g.fill(); g.strokeStyle = '#7d6048'; g.lineWidth = 6; g.stroke(); for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(x + 14, 40 + k * 52, 7, 0, 7); g.moveTo(x + 121, 40 + k * 52); g.arc(x + 114, 40 + k * 52, 7, 0, 7); g.lineWidth = 3; g.stroke(); } } speck(g, 512, 512, 1800, .3, 15); }, true);
+  tex.slate = slate([[146, 156, 166], [130, 137, 148], [168, 168, 166], [150, 142, 134]]); tex.shingle = slate([[164, 140, 116], [146, 124, 104], [182, 160, 136], [140, 128, 116]]);
+  tex.plank = canvasTex(1024, 512, (g) => { const r = seeded(9); for (let i = 0; i < 32; i++) { const v = .6 + r() * .6; g.fillStyle = `rgb(${floor(168 * v)},${floor(134 * v)},${floor(102 * v)})`; g.fillRect(i * 32, 0, 32, 512); g.fillStyle = 'rgba(12,6,3,.85)'; g.fillRect(i * 32, 0, 3, 512); } speck(g, 1024, 512, 2600, .2, 5); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(20,10,5,${r() * .3})`; g.fillRect(r() * 1024, r() * 512, 1.5, 30 + r() * 160); } }, true);
+  tex.wall = canvasTex(1024, 1024, (g) => { const r = seeded(12); g.fillStyle = '#1c1410'; g.fillRect(0, 0, 1024, 1024); for (let j = 0; j < 8; j++) { const y = j * 128; for (let x = -20; x < 1024;) { const w = 46 + r() * 90, v = .6 + r() * .5; for (const [yy, h] of [[y + 4, 38], [y + 45, 36]]) { const vv = v * (.85 + r() * .3); g.fillStyle = `rgb(${floor(176 * vv)},${floor(160 * vv)},${floor(138 * vv)})`; g.fillRect(x + r() * 8, yy, w - 4, h); } x += w; } const v = .8 + r() * .3; g.fillStyle = `rgb(${floor(132 * v)},${floor(98 * v)},${floor(70 * v)})`; g.fillRect(0, y + 84, 1024, 42); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, y + 122, 1024, 5); } speck(g, 1024, 1024, 5000, .25, 6); }, true);
+  tex.carve = canvasTex(512, 512, (g) => { const r = seeded(14); g.fillStyle = '#5e4532'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 4; i++) { const x = i * 128; g.fillStyle = '#86654a'; g.fillRect(x + 6, 10, 116, 492); g.fillStyle = '#120a07'; g.beginPath(); g.moveTo(x + 26, 470); g.lineTo(x + 26, 210); g.quadraticCurveTo(x + 28, 110, x + 64, 90); g.quadraticCurveTo(x + 100, 110, x + 102, 210); g.lineTo(x + 102, 470); g.fill(); g.strokeStyle = '#a88464'; g.lineWidth = 6; g.stroke(); for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(x + 14, 40 + k * 52, 7, 0, 7); g.moveTo(x + 121, 40 + k * 52); g.arc(x + 114, 40 + k * 52, 7, 0, 7); g.lineWidth = 3; g.stroke(); } } speck(g, 512, 512, 1800, .3, 15); }, true);
   tex.leaf = canvasTex(128, 512, (g) => { const r = seeded(16); for (let i = 0; i < 230; i++) { const y = r() * 505, s = r() < .5 ? -1 : 1, v = r(); g.strokeStyle = `rgb(${110 + v * 90},${128 + v * 80},${48 + v * 40})`; g.lineWidth = 5; g.beginPath(); g.moveTo(64 + (r() - .5) * 30, y); g.quadraticCurveTo(64 + s * 26, y + 18, 64 + s * (22 + r() * 36), y + 46); g.stroke(); } }, false);
 }
 // four sloping faces between two squares, slightly dished like the real roofs. uv is in roof metres / 4
@@ -199,7 +201,7 @@ function boxUV(w, h, d, s = 4) { const g = new THREE.BoxGeometry(w, h, d), u = g
 function temple() {
   textures(); const T = parts.temple = new THREE.Group(); T.position.set(TEMPLE.x, TEMPLE.y, TEMPLE.z); T.rotation.y = TEMPLE.ry; scene.add(T);
   const tiers = parts.tiers = []; const tier = () => { const g = new THREE.Group(); T.add(g); tiers.push(g); return g; };
-  const slate = Std({ map: tex.slate, bumpMap: tex.slate, bumpScale: 3, side: THREE.DoubleSide, roughness: .72 }), shingle = Std({ map: tex.shingle, bumpMap: tex.shingle, bumpScale: 3, side: THREE.DoubleSide }), plank = Std({ map: tex.plank, bumpMap: tex.plank, bumpScale: 2, side: THREE.DoubleSide }), wall = Std({ map: tex.wall, bumpMap: tex.wall, bumpScale: 2 }), carve = Std({ map: tex.carve, bumpMap: tex.carve, bumpScale: 2 }), wood = Std({ color: 0x4b3727 }), dark = Std({ color: 0x1d1510 }), stone = Std({ color: 0xa8977f }), clay = Std({ color: 0x7a5642 });
+  const slate = Std({ map: tex.slate, bumpMap: tex.slate, bumpScale: 3, side: THREE.DoubleSide, roughness: .72 }), shingle = Std({ map: tex.shingle, bumpMap: tex.shingle, bumpScale: 3, side: THREE.DoubleSide }), plank = Std({ map: tex.plank, bumpMap: tex.plank, bumpScale: 2, side: THREE.DoubleSide }), wall = Std({ map: tex.wall, bumpMap: tex.wall, bumpScale: 2 }), carve = Std({ map: tex.carve, bumpMap: tex.carve, bumpScale: 2 }), wood = Std({ color: 0x7a5a3e }), dark = Std({ color: 0x3a2a1e }), stone = Std({ color: 0xc4b6a0 }), clay = Std({ color: 0x7a5642 });
   const add = (g, geo, mat, x = 0, y = 0, z = 0, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const unit = new THREE.BoxGeometry(1, 1, 1), rand = seeded(41);
   const pend = (g, h, y, sp, rd) => { const l = [], n = floor((rd ? 2 * PI * h : 8 * h) / sp); for (let i = 0; i < n; i++) { let x, z; if (rd) { x = cos(i / n * 2 * PI) * h; z = sin(i / n * 2 * PI) * h; } else { const f = i / n * 4, e = floor(f), s = (f - e) * 2 * h - h; [x, z] = [[s, h], [h, -s], [-s, -h], [-h, s]][e]; } const cy = rd ? 0 : .28 * (max(abs(x), abs(z)) ? (min(abs(x), abs(z)) / h) ** 3 : 0); l.push([M(x, y + cy - .2, z, 0, 1, .8 + rand() * .5)]); } instanced(new THREE.ConeGeometry(.045, .42, 5).rotateX(PI), wood, l, false, g); };
@@ -246,7 +248,7 @@ function deodarGeo(cards, seed) { const rand = seeded(seed), P = [], N = [], UV 
     for (let s = 0; s < 2; s++) for (let k = 0; k < 2; k++) { const q = b + s * 3 + k; I.push(q, q + 3, q + 1, q + 3, q + 4, q + 1); } }
   const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', P, 3], ['normal', N, 3], ['uv', UV, 2], ['color', C, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.setIndex(I); return g; }
 function landmarks() {
-  willow(31.5, -29, 1.15); willow(27, -33.5, .75);
+  willow(22.5, -26.5, .82);
   tex.needle = canvasTex(512, 512, (g) => { const rand = seeded(5); g.lineCap = 'round'; const nd = (x, y, a, n, len) => { for (let i = 0; i < n; i++) { const b = a + (rand() - .5) * 2.5, l = len * (.6 + rand() * .7), v = rand(); g.strokeStyle = `rgb(${70 + v * 75},${98 + v * 75},${52 + v * 48})`; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(b) * l, y + sin(b) * l); g.stroke(); } };
     for (let x = 0; x < 490; x += 13) { const f = x / 500, wide = 235 * sin(PI * min(1, .16 + f * .86)) ** .7; for (const s of [-1, 1]) { const end = wide * (.65 + rand() * .4), a = s * (1.0 + rand() * .3); for (let d = 0; d < end; d += 10) nd(x + cos(a) * d, 256 + sin(a) * d, a, 7, 17); } nd(x, 256, 0, 10, 20); } });
   const mk = (clip) => { const m = Std({ map: tex.needle, alphaTest: .33, side: THREE.DoubleSide, vertexColors: true, roughness: .95, envMapIntensity: .45, ...clip }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; return m; };
@@ -257,10 +259,10 @@ function landmarks() {
   const bt = new THREE.Mesh(deodarGeo(900, 9), mk(clip)); bt.scale.set(27, 46, 27); bt.castShadow = bt.receiveShadow = true; const tk = new THREE.Mesh(new THREE.CylinderGeometry(.12, 1.35, 43, 12).translate(0, 21, 0), Std({ color: 0x5d4330, map: null, ...clip })); tk.castShadow = true; big.add(bt, tk);
   // huts on the ridge and the knoll
   const wall = Std({ color: 0x5a4636 }), roof = Std({ map: tex.slate, side: THREE.DoubleSide, roughness: .6 }), pale = Std({ color: 0xd8d0c2 }); const hut = (x, w, len, ry, m = wall, z = ridgeZ(x) + 3) => { const y = H(x, z) - .4, o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = ry; const a = new THREE.Mesh(new THREE.BoxGeometry(len * .86, 2.8, w * 1.5), m), b = new THREE.Mesh(gable(len, w * 1.1, w * .7), roof); a.position.y = 1.2; b.position.y = 2.5; a.castShadow = b.castShadow = true; o.add(a, b); scene.add(o); parts.now.push(o); };
-  hut(-78, 1.5, 3.2, .3, pale, ridgeZ(-78)); hut(-8, 3, 9, .1); hut(4, 2.2, 6, -.3); hut(15, 2, 5, .2); hut(37, 3.4, 13, .05); hut(62, 2.8, 9, -.1); hut(74, 2.6, 8, .25);
+  hut(-56, 1.5, 3.2, .3, pale, ridgeZ(-56)); hut(-8, 3, 9, .1); hut(4, 2.2, 6, -.3); hut(15, 2, 5, .2); hut(37, 3.4, 13, .05); hut(62, 2.8, 9, -.1); hut(74, 2.6, 8, .25);
   // people
   const rp = seeded(71), body = new THREE.CapsuleGeometry(.24, .85, 3, 8).translate(0, .72, 0), headG = new THREE.SphereGeometry(.17, 8, 6).translate(0, 1.55, 0), white = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }, cloth = ['#d9d4cc', '#24304a', '#b8322a', '#1d1d22', '#d8a12c', '#3c6e8f', '#8c4a77'].map(col), who = [];
-  for (let i = 0; i < 34; i++) { const a = -2.2 + rp() * 4.6, r = shoreR(a) + 11.3; who.push([M(cos(a) * r, H(cos(a) * r, sin(a) * r), sin(a) * r, rp() * 6), cloth[floor(rp() * 7)].clone().multiplyScalar(.7)]); }
+  for (let i = 0; i < 34; i++) { const a = -2.2 + rp() * 4.6, r = shoreR(a) + marshW(a) + 2.6; who.push([M(cos(a) * r, H(cos(a) * r, sin(a) * r), sin(a) * r, rp() * 6), cloth[floor(rp() * 7)].clone().multiplyScalar(.7)]); }
   parts.people = instanced(mergeGeometries([white(body, [1, 1, 1]), white(headG, [.36, .22, .15])]), Std({ vertexColors: true }), who, true);
 }
 
@@ -327,13 +329,13 @@ function sky() {
 const HH = Math.tan(25 * PI / 180);
 function card(w, h, paint) { const t = canvasTex(w, h, (g) => { g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 20; g.shadowOffsetY = 3; paint(g); g.shadowBlur = 8; paint(g); }), m = new THREE.Mesh(new THREE.PlaneGeometry(w / 1080, h / 1080), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); m.renderOrder = 999; m.frustumCulled = false; m.visible = false; camera.add(m); return m; }
 function words() {
-  const two = (a, b, s = 74) => (g) => { g.fillStyle = '#ffe9bd'; g.font = `${s}px Title, serif`; g.fillText(a, 540, 100); g.fillStyle = '#fff'; g.font = '38px Title, serif'; g.fillText(b, 540, 168); };
-  parts.cards = { hook: card(1080, 260, two('The island that moves', 'Himachal Pradesh, India', 84)),
-    name: card(1080, 420, (g) => { g.fillStyle = '#ffe9bd'; g.font = '700 118px Deva'; g.fillText('पराशर झील', 540, 150); g.font = '66px Title, serif'; g.fillStyle = '#fff'; g.fillText('PRASHAR LAKE', 540, 250); g.font = '40px Title, serif'; g.fillText('Mandi  ·  2,730 m', 540, 318); }),
-    legend: card(1080, 220, two('The legend of Rishi Parashar', 'father of Ved Vyas', 62)), king: card(1080, 220, two('King Ban Sen of Mandi', '13th to 14th century', 72)),
-    mat: card(1080, 220, two('Grass, roots, old plants', 'a floating mat, about 7% of the lake', 66)), end: card(1080, 420, (g) => { g.fillStyle = '#ffe9bd'; g.font = '700 118px Deva'; g.fillText('पराशर झील', 540, 150); g.font = '62px Title, serif'; g.fillStyle = '#fff'; g.fillText('PRASHAR LAKE', 540, 245); g.font = '38px Title, serif'; g.fillText('Mandi, Himachal Pradesh', 540, 310); }) };
-  parts.years = [...Array(12)].map((_, i) => card(1080, 220, (g) => { g.fillStyle = '#ffe9bd'; g.font = '84px Title, serif'; g.fillText(`Year ${i + 1}`, 540, 110); g.fillStyle = '#fff'; g.font = '36px Title, serif'; g.fillText('one deodar tree, as the legend says', 540, 170); }));
-  parts.deep = [5, 10, 15, 20, 0].map((d) => card(1080, 220, (g) => { g.fillStyle = '#dfffe2'; g.font = '92px Title, serif'; g.fillText(d ? 'How deep?' : '? metres', 540, 120); if (!d) { g.font = '36px Title, serif'; g.fillStyle = '#fff'; g.fillText('no confirmed depth', 540, 180); } }));
+  const two = (a, b, s = 74) => (g) => { g.fillStyle = '#ffe9bd'; g.font = `700 ${s}px Deva, Carlito, sans-serif`; g.fillText(a, 540, 100); g.fillStyle = '#fff'; g.font = '700 44px Deva, Carlito, sans-serif'; g.fillText(b, 540, 176); };
+  parts.cards = { hook: card(1080, 260, two('तैरता हुआ टापू', 'पराशर झील, हिमाचल प्रदेश', 100)),
+    name: card(1080, 420, (g) => { g.fillStyle = '#ffe9bd'; g.font = '700 118px Deva'; g.fillText('पराशर झील', 540, 150); g.font = '66px Title, serif'; g.fillStyle = '#fff'; g.fillText('PRASHAR LAKE', 540, 250); g.font = '700 42px Deva, Carlito, sans-serif'; g.fillText('मंडी  ·  2,730 मीटर', 540, 322); }),
+    legend: card(1080, 220, two('ऋषि पराशर की कथा', 'वेद व्यास के पिता', 84)), king: card(1080, 220, two('राजा बाण सेन, मंडी', '13वीं से 14वीं शताब्दी', 84)),
+    mat: card(1080, 220, two('घास और जड़ों का टापू', 'झील का करीब 7% हिस्सा', 80)), end: card(1080, 420, (g) => { g.fillStyle = '#ffe9bd'; g.font = '700 118px Deva'; g.fillText('पराशर झील', 540, 150); g.font = '62px Title, serif'; g.fillStyle = '#fff'; g.fillText('PRASHAR LAKE', 540, 245); g.font = '700 42px Deva, Carlito, sans-serif'; g.fillText('मंडी, हिमाचल प्रदेश', 540, 316); }) };
+  parts.years = [...Array(12)].map((_, i) => card(1080, 220, (g) => { g.fillStyle = '#ffe9bd'; g.font = '700 96px Deva, Carlito, sans-serif'; g.fillText(`साल ${i + 1}`, 540, 110); g.fillStyle = '#fff'; g.font = '700 42px Deva, Carlito, sans-serif'; g.fillText('मान्यता: देवदार का एक ही पेड़', 540, 178); }));
+  parts.deep = [5, 10, 15, 20, 0].map((d) => card(1080, 220, (g) => { g.fillStyle = '#dfffe2'; g.font = '700 100px Deva, Carlito, sans-serif'; g.fillText(d ? 'कितनी गहरी?' : '? मीटर', 540, 120); if (!d) { g.font = '700 42px Deva, Carlito, sans-serif'; g.fillStyle = '#fff'; g.fillText('कोई पक्का आँकड़ा नहीं', 540, 186); } }));
   const v = canvasTex(270, 480, (g) => { const k = g.createRadialGradient(135, 210, 190, 135, 230, 380); k.addColorStop(0, 'rgba(6,6,10,0)'); k.addColorStop(1, 'rgba(6,6,10,.55)'); g.fillStyle = k; g.fillRect(0, 0, 270, 480); }); const q = parts.vig = new THREE.Mesh(new THREE.PlaneGeometry(1, 16 / 9), new THREE.MeshBasicMaterial({ map: v, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); q.renderOrder = 998; q.frustumCulled = false; camera.add(q);
   const b = parts.black = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); b.renderOrder = 997; b.frustumCulled = false; camera.add(b);
 }
@@ -342,10 +344,10 @@ function show(c, y, o, pop = 0) { c.visible = o > .003; if (!c.visible) return; 
 // colour and light of each shot. colours are linear light, so numbers above 1 are fine
 const C3 = (r, g, b) => new THREE.Color(r, g, b);
 const LOOK = {
-  gold: { sun: [-52, 50, -240], si: 5.2, sc: 0xffa14e, hi: 1.25, sky: 0xffc68a, gnd: 0x30301a, top: C3(.22, .13, .15), mid: C3(.62, .22, .055), low: C3(1.15, .47, .09), glow: C3(1.0, .42, .08), cloud: C3(.95, .36, .13), fog: C3(.62, .27, .095), fd: .00030, deep: C3(.05, .045, .02), ex: .86, grass: C3(1.0, 1.05, .8) },
-  day: { sun: [190, 120, 60], si: 3.6, sc: 0xffe0ae, hi: 1.0, sky: 0xcfe0f0, gnd: 0x35401c, top: C3(.13, .27, .55), mid: C3(.36, .55, .80), low: C3(.92, .92, .84), glow: C3(.8, .6, .3), cloud: C3(.80, .80, .82), fog: C3(.62, .74, .84), fd: .00034, deep: C3(.02, .05, .04), ex: .92, grass: C3(1.05, 1.0, .75) },
+  gold: { sun: [-170, 66, 62], si: 6.4, sc: 0xffcf8c, hi: 1.25, sky: 0xd0e2fa, gnd: 0x5a6030, top: C3(.13, .31, .66), mid: C3(.42, .64, .92), low: C3(1.35, 1.12, .78), glow: C3(1.0, .7, .3), cloud: C3(1.3, 1.12, .92), fog: C3(.92, .86, .74), fd: .00050, deep: C3(.05, .08, .08), ex: 1.0, grass: C3(.98, .96, .78) },
+  day: { sun: [-110, 80, 130], si: 3.6, sc: 0xffe0ae, hi: 1.5, sky: 0xd6e6f8, gnd: 0x5a6030, top: C3(.13, .27, .55), mid: C3(.36, .55, .80), low: C3(.92, .92, .84), glow: C3(.8, .6, .3), cloud: C3(.95, .95, .97), fog: C3(.62, .74, .84), fd: .0006, deep: C3(.02, .05, .04), ex: .92, grass: C3(1.05, 1.0, .75) },
   myth: { sun: [30, 26, -220], si: 1.5, sc: 0xffa060, hi: 3.2, sky: 0x7f9be0, gnd: 0x141a2c, top: C3(.008, .014, .055), mid: C3(.014, .032, .11), low: C3(.34, .13, .08), glow: C3(.26, .10, .05), cloud: C3(.025, .04, .09), fog: C3(.06, .06, .12), fd: .0009, deep: C3(.004, .012, .03), ex: 1.05, grass: C3(.7, .85, 1.1), star: 2 },
-  temple: { sun: [-70, 60, 130], si: 4.2, sc: 0xffb46a, hi: .75, sky: 0xc0b6d0, gnd: 0x3a2a1a, top: C3(.20, .20, .36), mid: C3(.55, .42, .46), low: C3(1.2, .76, .42), glow: C3(1.0, .5, .2), cloud: C3(1.0, .66, .50), fog: C3(.75, .55, .42), fd: .0006, deep: C3(.03, .035, .02), ex: .98, grass: C3(1.1, 1.05, .8) },
+  temple: { sun: [-80, 88, 120], si: 4.6, sc: 0xffe0b0, hi: 1.7, sky: 0xdce6f4, gnd: 0x8a7048, top: C3(.12, .30, .66), mid: C3(.36, .58, .90), low: C3(1.1, 1.0, .84), glow: C3(.8, .6, .3), cloud: C3(1.2, 1.14, 1.06), fog: C3(.74, .80, .84), fd: .0005, deep: C3(.03, .06, .05), ex: 1.0, grass: C3(1.1, 1.12, .8) },
   noon: { sun: [90, 170, 70], si: 3.6, sc: 0xffe8c4, hi: .9, sky: 0xcfe2f4, gnd: 0x35401c, top: C3(.13, .27, .55), mid: C3(.36, .55, .80), low: C3(.9, .92, .88), glow: C3(.6, .5, .3), cloud: C3(1.1, 1.08, 1.04), fog: C3(.62, .74, .84), fd: .0004, deep: C3(.012, .05, .045), ex: .92, grass: C3(1.05, 1.2, .8) } };
 const SHOTLOOK = ['gold', 'day', 'myth', 'temple', 'temple', 'noon', 'noon', 'gold'];
 
@@ -370,29 +372,29 @@ function renderAt(t) {
   if (sub !== seen) { seen = sub; if (!wet) { const near = s === 3 || s === 4; light(SHOTLOOK[s], near ? 46 : s === 2 ? 60 : 165, near ? [TEMPLE.x + 8, 8, TEMPLE.z] : s === 2 ? [-8, 0, 20] : [0, 0, -30]); }
     for (const c of [...Object.values(P.cards), ...P.years, ...P.deep]) c.visible = false; const leg = s === 2, oak = s === 4;
     P.temple.visible = !leg; P.now.forEach((o) => { o.visible = !leg; }); P.people.visible = !leg && !oak; P.willow.forEach((w) => { w.visible = !leg; }); P.sage.visible = P.sparks.visible = P.pulse.visible = leg; P.motes.visible = oak; P.big.visible = oak; P.isle.visible = !leg; P.sheds.visible = !oak; P.water.position.y = 0; P.bolt.intensity = 0; P.tiers.forEach((g) => { g.position.y = 0; g.visible = true; }); P.birds.forEach((b) => { b.visible = s === 0 || s === 7 || s === 1; });
-    renderer.toneMappingExposure = wet ? 1.1 : renderer.toneMappingExposure; (wet ? under : scene).add(camera); }
+    renderer.toneMappingExposure = wet ? 1.6 : renderer.toneMappingExposure; (wet ? under : scene).add(camera); }
   P.black.material.opacity = 0; P.near.visible = s !== 5; P.slope.visible = s === 0 || s === 1 || s === 7; P.water.visible = P.ring.visible = s !== 3 && s !== 4;
   // the island drifts from one side of the lake to the other
   const drift = s === 0 ? mix(-24, 14, ease(k)) : s === 1 ? mix(-27, -20, k) : s === 7 ? mix(16, -20, ease(k)) : s === 3 ? -20 : mix(-6, 6, k); P.isle.position.set(drift, .02, s === 5 ? 2 : s === 0 || s === 7 ? 6 - drift * .16 : 4); P.isle.rotation.y = t * .06;
   const up = (a, b, c, d) => step(a, b, T) * (1 - step(c, d, T));
 
-  if (s === 0) { const e = ease(k * .9 + .05); look(mix(-14, 2, e), mix(72, 62, e), mix(200, 164, e), mix(14, 19, e), mix(8, 5, e), -34, 50); show(P.cards.hook, .76, up(.3, .9, D - .5, D - .1)); }
-  if (s === 1) { const a = mix(.62, -.18, ease(k)); look(sin(a) * 172 + 8, mix(70, 84, k), cos(a) * 172 - 6, 19, mix(4, 9, k), -34, 50); show(P.cards.name, .69, up(.5, 1.1, D - .6, D - .1)); }
+  if (s === 0) { const e = ease(k * .9 + .05); look(mix(4, 12, e), mix(97, 84, e), mix(152, 128, e), mix(18, 23, e), mix(6, 4, e), -26, 58); show(P.cards.hook, .76, up(.3, .9, D - .5, D - .1)); }
+  if (s === 1) { const e = ease(k); look(mix(-22, 0, e), mix(8, 22, e), mix(24, 34, e), mix(34, 42, e), mix(9, 9, e), -36, 54); show(P.cards.name, .69, up(.5, 1.1, D - .6, D - .1)); }
   if (s === 2) {
-    const rise = step(STRIKE + .4, D - 1.0, T), hit = T - STRIKE, lift = T < STRIKE ? .55 * step(STRIKE - 1.7, STRIKE - .45, T) * (1 - step(STRIKE - .28, STRIKE, T)) : 0; P.water.position.y = mix(-8.6, 0, rise); U.uRip.value = step(0, .8, hit) * .9 * (1 - .55 * rise);
+    const rise = step(STRIKE + .3, D - .7, T), hit = T - STRIKE, lift = T < STRIKE ? .55 * step(STRIKE - 1.7, STRIKE - .45, T) * (1 - step(STRIKE - .28, STRIKE, T)) : 0; P.water.position.y = mix(-8.6, 0, rise); U.uRip.value = step(0, .8, hit) * .9 * (1 - .55 * rise);
     P.rod.position.set(.32, lift + .0, -.5); P.arm.rotation.x = -lift * 1.0 + .15; P.arm.rotation.z = -.1;
     const e = ease(k), sh = hit > 0 ? .22 * exp(-hit * 3.2) * sin(hit * 46) : 0, Y = P.sageY; look(mix(-13.2, -11.2, e), Y + mix(3.9, 6.6, step(.4, 1, k)) + sh, mix(44.8, 49.5, e), mix(-7.1, -5.4, e), Y + mix(2.7, 1.2, step(.4, 1, k)), mix(28, 2, e), 52);
     P.bolt.position.set(SAGE.x + .6, Y + .7, SAGE.z - 1.6); P.bolt.intensity = hit > 0 ? 900 * exp(-hit * 1.6) + 130 * (1 - rise) : 0; P.sparks.userData.pose(T); const rr = max(.01, hit * 15); P.pulse.position.set(SAGE.x + .6, Y - .35 + .3, SAGE.z - 1); P.pulse.scale.set(rr, 1, rr); P.pulse.material.opacity = hit > 0 ? .9 * exp(-hit * 1.5) : 0; P.pulse.visible = hit > 0;
     show(P.cards.legend, .76, up(.5, 1.1, 4.4, 5)); }
   if (s === 3) { const c = k < .5 ? [0, k * 2] : [1, k * 2 - 1], tx = TEMPLE.x, tz = TEMPLE.z, ty = TEMPLE.y; if (!c[0]) { const a = mix(.05, -.5, ease(c[1])); look(tx + sin(a) * 19, ty + mix(1.9, 3.4, c[1]), tz + cos(a) * 19, tx + .3, ty + mix(9.5, 13, ease(c[1])), tz, 66); } else { const a = mix(-1.0, -.35, c[1]); look(tx + sin(a) * 37, ty + mix(25, 15, c[1]), tz + cos(a) * 37, tx + 2, ty + mix(12, 13.5, c[1]), tz, 52); }
     show(P.cards.king, .76, up(D * .5 + .1, D * .5 + .6, D - .5, D - .1)); }
-  if (s === 4) { const a = mix(-.55, .1, k), q = clamp((T - 1.5) / 4.6); look(TEMPLE.x + sin(a) * 47, TEMPLE.y + mix(5, 12, k), TEMPLE.z + cos(a) * 47, TEMPLE.x, TEMPLE.y + mix(19, 12.5, ease(k)), TEMPLE.z, 56);
-    P.cut.constant = TEMPLE.y + mix(48, -1, step(0, .93, q)); P.big.visible = q < .97; P.tiers.forEach((g, i) => { const e = clamp((q - .06 - i * .135) / .2); g.visible = e > 0; g.position.y = (1 - back(e)) * (i < 2 ? -5 : 9); }); P.motes.userData.pose(T); P.motes.material.opacity = up(1, 1.8, D - 1.2, D - .2); { const n = floor(T * 10); if (n !== P.shTick) { P.shTick = n; renderer.shadowMap.needsUpdate = true; } }
-    const y = floor(clamp((T - 1.5) / 4.6) * 11.99); P.years.forEach((c, i) => show(c, .78, i === y && T > 1.2 ? 1 - step(D - .5, D - .1, T) : 0)); }
-  if (s === 5 && !wet) { const e = ease(T / UNDER), x = P.isle.position.x, z = P.isle.position.z; look(x + mix(2, 9, e), mix(46, 4.5, e ** 1.6), z + mix(9, 19, e), x, mix(0, .4, e), z, 50, mix(.35, 0, e)); P.black.material.opacity = step(UNDER - .16, UNDER, T); show(P.cards.mat, .76, up(1.4, 1.9, UNDER - .4, UNDER - .1)); }
+  if (s === 4) { const a = mix(-.55, .1, k), q = clamp((T - .9) / 3.5); look(TEMPLE.x + sin(a) * 47, TEMPLE.y + mix(5, 12, k), TEMPLE.z + cos(a) * 47, TEMPLE.x, TEMPLE.y + mix(19, 12.5, ease(k)), TEMPLE.z, 56);
+    P.cut.constant = TEMPLE.y + mix(48, -1, step(0, .93, q)); P.big.visible = q < .97; P.tiers.forEach((g, i) => { const e = clamp((q - .06 - i * .135) / .2); g.visible = e > 0; g.position.y = (1 - back(e)) * (i < 2 ? -5 : 9); }); P.motes.userData.pose(T); P.motes.material.opacity = up(.6, 1.2, D - 1.2, D - .2); { const n = floor(T * 10); if (n !== P.shTick) { P.shTick = n; renderer.shadowMap.needsUpdate = true; } }
+    const y = floor(clamp((T - .9) / 3.5) * 11.99); P.years.forEach((c, i) => show(c, .78, i === y && T > .7 ? 1 - step(D - .5, D - .1, T) : 0)); }
+  if (s === 5 && !wet) { const e = ease(T / UNDER), x = P.isle.position.x, z = P.isle.position.z; look(x + mix(2, 9, e), mix(46, 4.5, e ** 1.6), z + mix(9, 19, e), x, mix(0, .4, e), z, 50, mix(.35, 0, e)); P.black.material.opacity = step(UNDER - .16, UNDER, T); show(P.cards.mat, .76, up(.9, 1.4, UNDER - .4, UNDER - .1)); }
   if (wet) { const q = s === 5 ? T - UNDER : T + D * 0 + (SHOTS[5] - UNDER), W = P.w, sink = s === 5 ? 0 : ease(k); const y = -5.6 - .22 * q - 26 * sink ** 1.3; look(mix(-6, -2, q / 12), y, mix(19, 13.5, q / 12), mix(0, 1, sink), mix(-1.9, y + 16, sink), mix(0, -3, sink), 58); W.dust.userData.pose(q); under.fog.density = mix(.040, .046, sink); W.fade.value = mix(1, .55, sink); W.rays.forEach((o, i) => { o.material.opacity = (.09 + .06 * sin(q * .8 + i * 2)) * (1 - .6 * sink); }); P.black.material.opacity = max(1 - step(0, .3, q), .82 * step(.72, 1, sink));
-    if (s === 6) { show(P.deep[0], .1, up(.3, .8, 2.2, 2.6)); show(P.deep[4], .1, up(2.7, 3.3, D - .5, D - .1)); } }
-  if (s === 7) { const e = out(k); look(mix(24, -8, e), mix(34, 76, e), mix(96, 198, e), mix(24, 15, e), mix(6, 7, e), -34, 50); show(P.cards.end, .69, step(1.2, 2.0, T)); P.black.material.opacity = 1 - step(0, .35, T); }
+    if (s === 6) { show(P.deep[0], .1, up(.1, .5, 1.35, 1.6)); show(P.deep[4], .1, up(1.6, 2.0, D - .5, D - .1)); } }
+  if (s === 7) { const e = out(k); look(mix(30, 6, e), mix(46, 96, e), mix(74, 150, e), mix(28, 19, e), mix(4, 6, e), -28, 58); show(P.cards.end, .69, step(.9, 1.6, T)); P.black.material.opacity = 1 - step(0, .35, T); }
 
   P.sky.position.copy(camera.position); { const h = Math.tan(camera.fov * PI / 360); P.vig.scale.setScalar(2 * h * 9 / 16); P.vig.position.z = -1; P.black.scale.setScalar(2 * h); P.black.position.z = -1; }
   if (P.birds[0].visible) P.birds.forEach((o, i) => { const f = sin(t * (7 + hash(i, 6) * 3) + i), w = 1.5, x = -52 + T * 7 + hash(i, 1) * 30, y = 42 + hash(i, 2) * 9, z = 20 - hash(i, 3) * 30, p = o.geometry.attributes.position; [[.4, 0, 0], [-.15, 0, 0], [-.4, f * .8, w], [.4, 0, 0], [-.4, f * .8, -w], [-.15, 0, 0]].forEach(([X, Y, Z], j) => p.setXYZ(j, x + X, y + Y + sin(t + i) * .8, z + Z)); p.needsUpdate = true; });
