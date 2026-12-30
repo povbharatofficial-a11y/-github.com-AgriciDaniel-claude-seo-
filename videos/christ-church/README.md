@@ -17,3 +17,7 @@ AI-generated clips (church shots guided by reference photos) cut to the same voi
 - Picture: `DUR=58.4 FRAMES=<frames folder> PAGE=real.html OUT=<out> node render.mjs video 4`
 - Sound: EQ and compress the voice, `python audio.py voice-clear.wav mix-clear.wav clear`, then `python lead.py mix-clear.wav mix-v3.wav`
 - The people are fictional and the pictures are AI-generated
+
+### HD version (in progress)
+- `hd.py` sharpens each clip, `hdframes.sh` turns the result into 60 fps shots, then `opening.py <frames> 4.4667`
+- The reel now has two seconds of flight before the voice: render with `DUR=59.4`
