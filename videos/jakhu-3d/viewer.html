@@ -1,0 +1,8 @@
+<!doctype html><style>body{margin:0}</style><canvas id=c></canvas><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script><script type=module>
+import * as THREE from 'three';const m=await(await fetch('statue.json')).json(),b=await(await fetch('statue.bin')).arrayBuffer();
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);const s=new THREE.Scene();s.background=new THREE.Color(0x26352c);
+s.add(new THREE.HemisphereLight(0xffffff,0x555555,1.6));const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(-3,6,5);s.add(d);
+for(const g of m){const G=new THREE.BufferGeometry(),n=g.verts;G.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(new Int16Array(b,g.off[0],n*3),x=>x/900),3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,g.off[1],n*3),3,true));
+const k=new Uint8Array(b,g.off[2],n*4),C=new Float32Array(n*3),q=new THREE.Color();for(let i=0;i<n;i++){q.setRGB(k[i*4]/255,k[i*4+1]/255,k[i*4+2]/255,'srgb');const a=k[i*4+3]/255;C.set([q.r*a,q.g*a,q.b*a],i*3)}G.setAttribute('color',new THREE.BufferAttribute(C,3));G.setIndex(new THREE.BufferAttribute(new Uint32Array(b,g.off[3],g.tris*3),1));s.add(new THREE.Mesh(G,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6})))}
+const W=innerWidth/4,H=innerHeight;r.setScissorTest(true);[[12,16.5,46,34],[-88,16.5,46,34],[165,16.5,46,34],[8,24.5,16,10]].forEach(([a,y,D,h],i)=>{const v=new THREE.PerspectiveCamera(2*Math.atan(h/2/D)*57.3,W/H,.1,200);a/=57.3;v.position.set(Math.sin(a)*D,y+D*.22,Math.cos(a)*D);v.lookAt(0,y,0);r.setViewport(i*W,0,W,H);r.setScissor(i*W,0,W,H);r.render(s,v)})
+</script>

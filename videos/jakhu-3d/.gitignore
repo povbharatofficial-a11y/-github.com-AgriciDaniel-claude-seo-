@@ -1,0 +1,6 @@
+# generated: run sculpt.py, then make.py
+statue.bin
+statue.json
+index.html
+shots/
+__pycache__/
