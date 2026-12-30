@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level page</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101014; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; left: 12px; bottom: 12px; font: 14px/1.4 system-ui, sans-serif; color: #fff;
+         background: rgba(0, 0, 0, .55); padding: 6px 10px; border-radius: 8px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------------------
+// 1. YOUR SCENE. Replace this part. Keep the contract:
+//    build(level) makes everything for that level. renderAt(t) poses it for
+//    time t in seconds. Same t and same level must give the same picture.
+// ---------------------------------------------------------------------------
+const DURATION = 4;                       // seconds, then it loops
+const LEVELS = [                          // index = level number
+  'Level 0: plain version',
+  'Soft shadows',
+];
+
+// Seeded random numbers. Never use Math.random() or the clock in the scene.
+function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a;
+  x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+
+let scene, camera, ball;
+
+function build(level) {
+  const rand = seeded(1);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(level >= 1 ? 0x1b2330 : 0x2a6fb0);
+  camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 2.4, 9); camera.lookAt(0, 0.9, 0);
+
+  const lit = level >= 1;                 // Level 1: real light and soft shadows
+  const mat = (c) => lit ? new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }) : new THREE.MeshBasicMaterial({ color: c });
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), mat(0x8a8f98));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = lit; scene.add(floor);
+
+  ball = new THREE.Mesh(new THREE.SphereGeometry(0.6, 48, 32), mat(0xff6a3d));
+  ball.castShadow = lit; scene.add(ball);
+
+  for (let i = 0; i < 6; i++) {           // a few posts, placed by the seeded numbers
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1 + rand() * 1.5, 0.3), mat(0x3d4a5c));
+    post.position.set(-2.5 + i, post.geometry.parameters.height / 2, -2 - rand() * 2);
+    post.castShadow = lit; scene.add(post);
+  }
+
+  if (lit) {
+    scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x30281e, 0.7));
+    const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+    sun.position.set(4, 6, 3); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6;
+    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+    scene.add(sun);
+  }
+}
+
+function renderAt(t) {
+  const p = (t % DURATION) / DURATION;    // 0 to 1 through the loop
+  ball.position.set(-1.4 + 2.8 * p, 0.6 + Math.abs(Math.sin(p * Math.PI * 4)) * 0.8, 0);
+  ball.rotation.z = -p * Math.PI * 6;
+}
+
+// ---------------------------------------------------------------------------
+// 2. THE HARNESS. Leave this part alone.
+//    ?level=N&t=S shows one still. No t = play. No level = highest level.
+//    In play mode the left and right arrow keys change the level.
+//    ?export=FPS is used by scripts/render.py to make the video.
+// ---------------------------------------------------------------------------
+const q = new URLSearchParams(location.search);
+const still = q.has('t');
+const top = LEVELS.length - 1;
+let level = q.has('level') ? +q.get('level') || 0 : top;
+if (level < 0 || level > top || level % 1) {   // a wrong level must be easy to spot in a picture
+  document.body.innerHTML = `<p style="margin:0;padding:24px;height:100%;background:#b00020;color:#fff;font:600 22px/1.4 system-ui,sans-serif">Level ${q.get('level')} does not exist. This page has levels 0 to ${top}.</p>`;
+  if (q.has('export')) fetch('/error', { method: 'POST', body: 'level' });   // tell render.py at once
+  throw new Error('level out of range');
+}
+
+const canvas = document.getElementById('c'), hud = document.getElementById('hud');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(still ? 1 : Math.min(devicePixelRatio, 2));
+
+function fit() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function label() { hud.textContent = `Level ${level} of ${top}: ${LEVELS[level]}   (arrow keys change level)`; }
+function draw(t) { renderAt(t); renderer.render(scene, camera); }
+
+build(level); fit();
+if (q.has('export')) {
+  // scripts/render.py opens the page like this: every frame is drawn for an exact time and sent back.
+  const fps = +q.get('export'), from = +(q.get('from') || 0), to = +(q.get('to') || Math.round(DURATION * fps));
+  hud.style.display = 'none'; renderer.setPixelRatio(1); fit();
+  for (let i = from; i < to; i++) {
+    draw(i / fps);
+    const frame = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+    await fetch('/frame/' + i, { method: 'POST', body: frame });
+  }
+  await fetch('/done', { method: 'POST' });
+} else if (still) {
+  hud.style.display = q.has('hud') ? '' : 'none'; label();
+  draw(+q.get('t') || 0);
+  document.documentElement.dataset.ready = '1';
+} else {
+  label();
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    const next = e.key === 'ArrowRight' ? level + 1 : e.key === 'ArrowLeft' ? level - 1 : /^[0-9]$/.test(e.key) ? +e.key : level;
+    if (next !== level && next >= 0 && next <= top) { level = next; build(level); fit(); label(); }
+  });
+  const start = performance.now();
+  (function loop() { draw((performance.now() - start) / 1000); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
