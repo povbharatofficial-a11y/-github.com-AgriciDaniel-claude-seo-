@@ -1,23 +1,59 @@
-"""Hindi voiceover: two voices blended for a deeper storyteller, each sentence said on its own, then warmed and levelled.
-Every scene is spoken as slowly as its picture allows. usage: python speak.py  ->  scenes/NNN.mp3, then tools/voice.py for word timings.
-To use your own voice (for example an ElevenLabs export), put 001.mp3 ... 008.mp3 in scenes/ instead."""
-import json, os, re, subprocess
+"""Hindi voiceover with Svara-TTS v1 (open, Apache-2.0, trained on Indian studio speech).
+  python speak.py make OUT SEED     every line -> OUT/<id>-SEED.wav   (needs llama-cpp-python, snac, torch and svara-tts-v1 GGUF as $SVARA)
+  python speak.py fit OUT           joins the picked takes -> scenes/00N.wav and scenes/00N.words.json
+To use your own voice (for example an ElevenLabs export), put 001.wav ... 007.wav in scenes/ instead."""
+import json, os, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
-from kokoro_onnx import Kokoro
-here = Path(__file__).resolve().parent; root = here.parents[1]; os.makedirs(here / 'scenes', exist_ok=True)
-SHOTS = [5.3, 6.6, 12.4, 10.6, 6.2, 7.0, 7.4]
-tts = Kokoro(str(root / 'models/kokoro-v1.0.onnx'), str(root / 'models/voices-v1.0.bin')); voice = .6 * tts.get_voice_style('hm_omega') + .4 * tts.get_voice_style('hm_psi')
-def trim(a, sr):
-    n = int(.01 * sr); e = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)]); i = np.where(e > .005)[0]; a = a[max(0, i[0] - 5) * n:(i[-1] + 9) * n].copy(); f = int(.012 * sr); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
-def say(text, speed):
-    out = []
-    for s in re.findall(r'[^।?]+[।?]', text):
-        ph = ' '.join(tts.tokenizer.phonemize(c.strip(' ,।?'), 'hi').strip().replace('r.', 'ɽ') + (',' if c.endswith(',') else '?' if c.endswith('?') else '.') for c in re.findall(r'[^,।?]+[,।?]', s)); a, sr = tts.create(ph, voice=voice, speed=speed, is_phonemes=True); out += [trim(a, sr), np.zeros(int(.17 * sr))]
-    return np.concatenate(out[:-1]), sr
-WARM = 'highpass=f=65,equalizer=f=150:t=q:w=1:g=3,equalizer=f=420:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1.5:g=-2,acompressor=threshold=0.09:ratio=3:attack=8:release=140:makeup=2,aecho=0.9:0.5:23|41:0.10|0.06,alimiter=limit=0.9'
-for i, s in enumerate(json.loads((here / 'script.json').read_text())['scenes'], 1):
-    for speed in (1.08, 1.12, 1.16, 1.2, 1.24, 1.28, 1.32):
-        a, sr = say(s['narration'], speed)
-        if len(a) / sr <= SHOTS[i - 1] - .3: break
-    w = here / f'scenes/{i:03}.src.wav'; sf.write(w, a, sr); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w, '-af', WARM, '-ar', '48000', '-b:a', '192k', here / f'scenes/{i:03}.mp3'], check=True); w.unlink(); print(i, 'speed', speed, round(len(a) / sr, 2), 'of', SHOTS[i - 1], flush=True)
+here = Path(__file__).resolve().parent; SHOTS = [5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4]; LEAD = [.15, .15, .95, .15, .15, .15, .15]; SR = 48000
+LINES = {'1x': 'इकत्तीस दिसंबर, कश्मीर की गुरेज़ घाटी।', '1c': 'और एक पूरा गाँव, बर्फ़ की चपेट में।', '2a': 'ये है तुलैल इलाके का जीजी शेख गाँव।', '2b': 'भारी बर्फ़बारी से, करीब एक हफ़्ते से दुनिया से कटा हुआ।', '3a': 'अधिकारियों के मुताबिक, अट्ठाईस शव मिले हैं।', '3b': 'पंद्रह घायल, और दर्जनों लापता।', '3c': 'मुख्यमंत्री को आशंका है, संख्या साठ के करीब हो सकती है।', '4a': 'बचाव आसान नहीं है।', '4b': 'रास्ते बंद हैं, और मौसम ख़राब।', '4c': 'चिनूक हेलीकॉप्टर भी पास नहीं जा सके, क्योंकि उनकी तेज़ हवा से, दूसरा एवलांच आ सकता है।', '5a': 'फिर भी, स्थानीय लोग, पुलिस और बी आर ओ मिलकर, घायलों को निकालने में जुटे हैं।', '6a': 'इससे पहले, छब्बीस से उनतीस दिसंबर के बीच भी, गुरेज़ में एवलांच से ग्यारह लोगों की जान गई थी।', '7a': 'पहाड़ों में हैं, तो एवलांच की चेतावनी को हल्के में मत लीजिए।', '7b': 'गुरेज़ के लोगों के लिए, एक दुआ।'}
+PICK = {'1x': 3}   # line -> seed; anything not listed uses seed 1
+
+def make(out, seed):
+    import torch; from llama_cpp import Llama; from snac import SNAC
+    L = Llama(os.environ['SVARA'], n_ctx=2048, n_threads=4, verbose=False); D = SNAC.from_pretrained('hubertsiuzdak/snac_24khz').eval()
+    for k, x in LINES.items():
+        L.set_seed(seed); o = []
+        for t in L.generate([128259] + L.tokenize(f'Hindi (Male): {x} <clear>'.encode(), add_bos=True, special=False) + [128009, 128260], temp=.6, top_p=.8, top_k=0, repeat_penalty=1.1, reset=True):
+            if t == 128258 or len(o) > 1300: break
+            o.append(t)
+        c = [t - 128266 for t in o if t >= 128266]; A, B, C = [], [], []
+        for i in range(0, len(c) // 7 * 7, 7): q = [c[i + j] - 4096 * j for j in range(7)]; A.append(q[0]); B += [q[1], q[4]]; C += [q[2], q[3], q[5], q[6]]
+        with torch.inference_mode(): sf.write(f'{out}/{k}-Male-clear-{seed}.wav', D.decode([torch.tensor(z)[None] for z in (A, B, C)]).squeeze().numpy(), 24000)
+
+def quiet(a, s):
+    h = int(.01 * s); e = np.array([np.sqrt((a[i:i + h] ** 2).mean()) for i in range(0, len(a) - h, h)]); return e < .035 * e.max(), h
+def tidy(a, s):
+    # cut the silence at both ends, level the line, shorten long breaths to .2 s
+    q, h = quiet(a, s); i = np.where(~q)[0]; a = a[max(0, i[0] - 4) * h:(i[-1] + 8) * h].copy(); f = int(.015 * s); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); q, h = quiet(a, s); keep = np.ones(len(a), bool); k = 0
+    while k < len(q):
+        j = k
+        while j < len(q) and q[j]: j += 1
+        if k and j < len(q) and j - k > 20: keep[(k + 10) * h:(j - 10) * h] = False
+        k = max(j, k + 1)
+    b = a[keep]; loud = b[np.abs(b) > .02]; return b * (.13 / np.sqrt((loud ** 2).mean()))
+WARM = 'highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=3500:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=2.5:attack=6:release=120:makeup=1.6,alimiter=limit=0.9'
+def fit(out):
+    for n in range(1, 8):
+        parts, marks, at = [], [], 0.
+        for k in [k for k in LINES if k[0] == str(n)]:
+            a, s = sf.read(f'{out}/{k}-Male-clear-{PICK.get(k, 1)}.wav'); a = tidy(a, s); marks.append((k, at, at + len(a) / s)); parts += [a, np.zeros(int(.22 * s))]; at += len(a) / s + .22
+        a = np.concatenate(parts[:-1]); T = len(a) / s; tempo = max(1.0, T / (SHOTS[n - 1] - LEAD[n - 1] - .12)); src = here / f'scenes/{n:03}.src.wav'; dst = here / f'scenes/{n:03}.wav'; sf.write(src, a, s)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-af', f'rubberband=tempo={tempo:.4f}:pitchq=quality:formant=preserved,{WARM}', '-ar', str(SR), '-ac', '1', dst], check=True); src.unlink()
+        # word times: share each line out by syllables, then snap the commas to the real pauses
+        a, s = sf.read(dst); q, h = quiet(a, s); W = []; P = []; k = 0
+        while k < len(q):
+            j = k
+            while j < len(q) and q[j]: j += 1
+            if j - k >= 6: P.append((k * .01, j * .01))
+            k = max(j, k + 1)
+        syl = lambda w: max(1, sum(1 for i, c in enumerate(w) if ('क' <= c <= 'ह' and not (i + 1 < len(w) and w[i + 1] == '्')) or 'अ' <= c <= 'औ'))
+        for k, x, y in marks:
+            x, y = x / tempo, y / tempo; ch = [c.split() for c in LINES[k].replace(',', ',|').split('|')]; tot = sum(syl(w) for c in ch for w in c); t = x; edge = [(x, None)]
+            for c in ch[:-1]: t += (y - x) * sum(map(syl, c)) / tot; c1 = [p for p in P if p[0] > edge[-1][0] + .15 and abs((p[0] + p[1]) / 2 - t) < .7]; p = max(c1, key=lambda p: (p[1] - p[0]) - .25 * abs((p[0] + p[1]) / 2 - t)) if c1 else (t, t); edge.append((p[1], p[0])); t = p[1]
+            edge.append((None, y))
+            for i, c in enumerate(ch):
+                b, e = edge[i][0], edge[i + 1][1]; z = sum(map(syl, c)); u = b
+                for w in c: d = (e - b) * syl(w) / z; W.append(dict(word=w, start=round(u, 3), end=round(u + d, 3))); u += d
+        (here / f'scenes/{n:03}.words.json').write_text(json.dumps(W, ensure_ascii=False)); print(n, 'tempo', round(tempo, 3), 'length', round(len(a) / s, 2), [(w['word'], w['start']) for w in W if w['word'][-1] in ',।'])
+if __name__ == '__main__': make(sys.argv[2], int(sys.argv[3])) if sys.argv[1] == 'make' else fit(sys.argv[2])
