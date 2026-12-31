@@ -32,8 +32,10 @@ function pointer(s, x, y, X, Y, a, c = YEL) { if (a <= 0) return; g.save(); g.gl
 async function picture(t) { const m = new Image(); m.src = `frames/${String(Math.min(END * 30 - 1, Math.round(t * 30))).padStart(5, '0')}.jpg`; await m.decode(); g.drawImage(m, 0, 0, W, H); }
 function labels(t) { const i = Math.max(0, PK.findLastIndex((k) => k <= t + 1e-6)), a = PK[i], b = PK[Math.min(PK.length - 1, i + 1)], u = b > a ? clamp((t - a) / (b - a)) : 0, L = (s, k, dx, dy, p, q, c) => { const A = POS[a.toFixed(3)][k], B = POS[b.toFixed(3)][k], x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u); pointer(s, x, y, clamp(x + dx, 230, 850), Math.max(590, y + dy), io(t, p, q), c); };
   L('श्रीनगर', 'sri', 60, -210, 31.3, 34.1, '#fff'); L('पीर पंजाल', 'pp', 120, 330, 34.5, 36.9, YEL); L('ग्रेटर हिमालय', 'gh', 110, 230, 35.6, 36.9, ICE); }
+const logo = new Image(); logo.src = 'fonts/logo.png'; await logo.decode();
 window.shot = async (t, k = .98) => { await picture(t); const map = t >= 29.2 && t < 43; shade(0, 760, .34, true); shade(1500, 420, .3, false);
   frost(t < 5.2 ? prog(t, 1.72, 2.5) * .75 * (1 - prog(t, 4.7, 5.2)) : t > 14.5 && t < 27.6 ? ease(prog(t, 14.9, 17.2)) * (1 - prog(t, 27.1, 27.6)) * .7 : t > 69 ? prog(t, 69, 70) * .6 : 0);
   if (map) labels(t); words(t); if (map) txt('3D नक्शा · असली ऊंचाई डेटा · पहाड़ ऊंचे करके दिखाए', 540, 1828, 32, { w: 600, line: 5, a: .8 });
   const q = t - CUTS.findLast((c) => t >= c - 1e-6); if (q < .09 && t > .2) { g.fillStyle = `rgba(235,248,255,${.5 * (1 - q / .09)})`; g.fillRect(0, 0, W, H); }
+  g.drawImage(logo, 890, 36, 156, 156);
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, W, 8); g.fillStyle = ICE; g.fillRect(0, 0, W * t / END, 8); return out.toDataURL('image/jpeg', k); }; window.ready = true;
