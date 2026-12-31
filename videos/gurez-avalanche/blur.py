@@ -1,7 +1,7 @@
 import numpy as np, os, cv2
 from concurrent.futures import ProcessPoolExecutor
 import sys; cv2.setNumThreads(1); G=sys.argv[1]  # folder with fast/ (120 fps) and norm/ (30 fps)
-; os.makedirs(G+'/cut',exist_ok=True); LUT=((np.arange(256)/255)**2.2).astype('f4'); CUTS=[0,.72,1.36,1.98,2.62,3.24,3.84,4.42,5.3]; Y,X=np.mgrid[0:1920,0:1080].astype('f4')
+os.makedirs(G+'/cut',exist_ok=True); LUT=((np.arange(256)/255)**2.2).astype('f4'); CUTS=[0,.72,1.36,1.98,2.62,3.24,3.84,4.42,5.3]; Y,X=np.mgrid[0:1920,0:1080].astype('f4')
 shot=lambda i,k: 0 if i>=300 else sum((i*4+k)/120>=c-1e-6 for c in CUTS)
 def one(i):
     # half-open shutter: three real pictures, with the movement between them filled in smoothly
