@@ -21,25 +21,26 @@ def M(s):   # second of the long render -> second of this cut
     for q in ED['shots']:
         if q['a'] <= s <= q['b']: return float(np.interp(s, [m[1] for m in ED['map']], [m[0] for m in ED['map']])) if q['b'] - q['a'] > 10 else q['t'] + (s - q['a']) / (q['b'] - q['a']) * (q['e'] - q['t'])
     return 999
-S = ED['st']; bed(0, DUR, 160, 900, .085, .55, i=.1, o=.6); bed(0, S[5], 500, 3200, .05, .7, i=.1)
+S = ED['st']; bed(0, DUR, 160, 900, .085, .55, i=.1, o=.6); bed(0, S['record'], 500, 3200, .05, .7, i=.1); bed(S['bowl'], S['live'], 60, 240, .09, .3)
 for i, q in enumerate(ED['shots'][1:]): whoosh(q['t'], .42, .3 if i % 3 else .24, 300, 5200 if i % 3 else 3000)
-for a, g in ((.02, .8), (ED['shots'][1]['t'], .5), (S[1], .6), (S[1] + .1, .6), (S[4] + 1.5, .8), (S[5], .6), (S[6], .5), (S[9], .7), (S[10], .7), (S[13], .5), (S[16], .5), (S[19], .5), (S[21], .7)): hit(a, g)
+for a, g in ((.02, .8), (ED['shots'][1]['t'], .5), (S['still'], .6), (S['name'] + .5, .9), (S['dates'], .5), (S['minus'] + 1.6, .8), (S['record'], .6), (S['pahal'], .5), (S['foot'], .7), (S['why'], .7), (S['bowl'], .7), (S['heat'], .5), (S['wait'], .5), (S['khurd'], .5), (S['dare'], .6), (S['follow'], .7)): hit(a, g)
 for s, g in ((2.52, .5), (3.72, .5), (4.97, .45), (25.95, .55), (26.2, .3), (26.7, .22), (65.9, .4), (67.4, .35)): crack(M(s), g)
 groan(M(25.98), 1.1, .16)
-for k in range(14): x = X(.05); add(fx, S[3] + .5 + (S[4] + 1 - S[3]) * (k / 14) ** .8, np.sin(2 * np.pi * (1500 - 70 * k) * x) * np.exp(-90 * x), .06)
-for _ in range(24): x = X(.02); add(fx, M(46.4) + rng.random() * .5, band(rng.normal(size=len(x)), 1500, 9000) * np.exp(-260 * x), .16 * rng.random() ** 2, rng.random() - .5)
-for a in (S[1] + .4, S[3], S[6], S[10] + .3, S[10] + .6, S[11] + .35, S[12] + .35, S[21]): pop(a, .1)
-for a, f in ((S[11] + .35, 880), (S[12] + .35, 988), (S[18], 1175), (S[20], 1318)): chime(a, f)
+for k in range(14): x = X(.05); add(fx, S['dec30'] + .5 + (S['minus'] + 1.1 - S['dec30']) * (k / 14) ** .8, np.sin(2 * np.pi * (1500 - 70 * k) * x) * np.exp(-90 * x), .06)
+for _ in range(30): x = X(.02); add(fx, M(46.4) + rng.random() * 1.1, band(rng.normal(size=len(x)), 1500, 9000) * np.exp(-260 * x), .16 * rng.random() ** 2, rng.random() - .5)
+for k in range(5): step(S['live'] + .1 + k * .42, .12, (-1) ** k * .2)
+for a in (S['name'] + 1, S['chilla'], S['kalan'], S['dates'], S['dec30'], S['pahal'], S['bowl'] + .2, S['bowl'] + 1.1, S['pir'] + .35, S['great'] + .45, S['heat'], S['cold'], S['khurd'] + .9, S['bachha'] + .7): pop(a, .1)
+for a, f in ((S['pir'] + .35, 880), (S['great'] + .45, 988), (S['snow'] + 1.1, 1175), (S['baby'], 1318), (S['comment'], 1175)): chime(a, f)
 # santoor-like hammered strings over a slow drone, 118 bpm, with no quiet stretch
 beat = 60 / 118; bar = beat * 4; ch = [(146.83, 220, 293.66, 349.23, 440), (130.81, 196, 261.63, 329.63, 392), (116.54, 174.61, 233.08, 293.66, 349.23), (110, 164.81, 220, 277.18, 329.63)]; pat = [0, 2, 4, 3, 1, 3, 4, 2]
 def santoor(at, f, g, pan):
     x = X(1.5)
     for d in (.997, 1.003): add(mus, at, sum(np.sin(2 * np.pi * f * d * h * (1 + .0004 * h * h) * x) * np.exp(-(2.2 + 1.7 * h) * x) / h ** .9 for h in (1, 2, 3, 4, 5, 6)), g * .5, pan)
 for k in range(int(DUR / (beat / 2))):
-    a = k * beat / 2; c = ch[int(a / bar) % 4]; q = False; hook = a < S[3]
+    a = k * beat / 2; c = ch[int(a / bar) % 4]; q = False; hook = a < S['name']
     if q and k % 2: continue
     santoor(a, c[pat[k % 8]] * (2 if k % 8 in (2, 6) else 1), (.13 if hook else .085) * (1 if k % 4 == 0 else .75), (-1) ** k * .4)
-    if (hook or a > S[16]) and k % 4 == 3: [santoor(a + beat / 8 * j, c[4] * 2, .035, .2) for j in range(1, 4)]
+    if (hook or a > S['wait']) and k % 4 == 3: [santoor(a + beat / 8 * j, c[4] * 2, .035, .2) for j in range(1, 4)]
 for b in range(int(DUR / bar) + 1):
     s = int(b * bar * SR); e = min(N, s + int(bar * 1.2 * SR)); x = np.arange(e - s) / SR
     if e > s: ev = np.minimum(1, x / .5) * np.clip((bar * 1.2 - x) / .7, 0, 1); [mus.__setitem__(slice(s, e), mus[s:e] + (ev * .03 * sum(np.sin(2 * np.pi * f * h * x + j) / h ** 2 for h in range(1, 5)))[:, None]) for j, f in enumerate(ch[b % 4][:4])]
@@ -54,5 +55,7 @@ def save(p, z):
     with wave.open(p, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((z * 32767).astype('<i2').tobytes())
 save(sys.argv[2].replace('.wav', '-novoice.wav'), m)
 with wave.open(sys.argv[1] + '/voice.wav') as w: v = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768
-v = np.pad(v, (0, max(0, N - len(v))))[:N]; duck = np.where(t < ED['en'][-1], .36, .36 + .64 * np.clip((t - ED['en'][-1]) / .25, 0, 1)); o = m * duck[:, None] + v[:, None] * .93; o = np.where(np.abs(o) > .8, np.sign(o) * (.8 + .16 * np.tanh((np.abs(o) - .8) / .16)), o); save(sys.argv[2], o)
-r = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); k = t < ED['en'][-1]; print('voice over music dB', round(r(v[k]) - r((m * duck[:, None])[k]), 1))
+v = np.pad(v, (0, max(0, N - len(v))))[:N]; h = SR // 100; on = (np.abs(v[:N // h * h]).reshape(-1, h).max(1) > .02).astype(float); on = np.convolve(np.pad(on, 12, mode='edge'), np.ones(25), 'valid').clip(0, 1); q = 1.; u = np.zeros_like(on)
+for i, z in enumerate(on): q += (z - q) * (.22 if z > q else .05); u[i] = q
+duck = 1 - np.interp(t, np.arange(len(u)) / 100, u) * .72; o = m * duck[:, None] + v[:, None] * .93; o = np.where(np.abs(o) > .8, np.sign(o) * (.8 + .16 * np.tanh((np.abs(o) - .8) / .16)), o); save(sys.argv[2], o)
+r = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); k = duck < .4; print('voice over music dB', round(r(v[k]) - r((m * duck[:, None])[k]), 1))
