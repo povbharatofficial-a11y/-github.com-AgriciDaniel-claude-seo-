@@ -32,8 +32,8 @@ for k in range(9): step(58.0 + k * .628, .13, (-1) ** k * .3)
 for k in range(5): whoosh(7.9 + k * 1.42 if k < 2 else 67.9 + (k - 2) * 1.42, .7, .07, 250, 1500)   # oar through water
 for _ in range(60): x = X(.02); add(fx, 46.35 + rng.random() * 1.35, band(rng.normal(size=len(x)), 1500, 9000) * np.exp(-260 * x), .16 * rng.random() ** 2, rng.random() - .5)   # coals
 bed(46.3, 47.7, 80, 500, .08, .4, i=.15, o=.15); bed(47.7, 49.2, 200, 1200, .04, .9, i=.15, o=.15)
-for a in (5.8, 9.9, 14.1, 19.5, 31.3, 31.9, 34.5, 35.6, 48.1, 58.9, 59.6, 62.7, 68.9): pop(a, .1)
-for a, f in ((30.2, 1175), (34.4, 880), (35.5, 988), (62.75, 1318), (63.1, 1568), (55.6, 1175), (56.4, 1318)): chime(a, f)
+for a in (5.8, 9.9, 14.1, 19.5, 31.3, 31.9, 34.5, 35.6, 48.1, 58.9, 59.6, 61.4, 68.9): pop(a, .1)
+for a, f in ((30.2, 1175), (34.4, 880), (35.5, 988), (61.45, 1318), (61.8, 1568), (55.6, 1175), (56.4, 1318)): chime(a, f)
 x = X(3); add(fx, 37.2, np.sin(2 * np.pi * np.cumsum(180 + 130 * x) / SR) * np.sin(np.pi * x / 3) ** 2, .05); add(fx, 40.1, np.sin(2 * np.pi * np.cumsum(300 - 65 * x) / SR) * np.sin(np.pi * x / 3) ** 2, .07)  # heat rising, cold sinking
 # santoor-like hammered strings over a slow drone, 92 bpm; busier in the hook, lighter under the explanations
 beat = 60 / 92; bar = beat * 4; ch = [(146.83, 220, 293.66, 349.23, 440), (130.81, 196, 261.63, 329.63, 392), (116.54, 174.61, 233.08, 293.66, 349.23), (110, 164.81, 220, 277.18, 329.63)]; pat = [0, 2, 4, 3, 1, 3, 4, 2]

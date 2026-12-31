@@ -23,3 +23,7 @@
 ## Sources
 
 Heights: AWS Terrain Tiles, raised so the bowl is easy to read. Models, textures, skies: Poly Haven (CC0). Human base and skins: MakeHuman (CC0). Temperatures are those reported for 30 December 2026.
+
+## Voice version
+
+`voice.py narration.mp3 bed.wav out.wav` lays the two-host Hindi narration on the scenes and lowers the music under it. The narration recording is not in the repository.
