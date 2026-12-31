@@ -27,7 +27,7 @@ for i, d in enumerate(SHOTS, 1):
     W = json.loads((here / f'scenes/{i:03}.words.json').read_text()); g = []; k = 0
     for p in PHRASES[i - 1].split('|'): n = len(p.split()); assert ' '.join(w['word'] for w in W[k:k + n]) == p, p; g.append((p, W[k]['start'], W[k + n - 1]['end'])); k += n
     assert k == len(W)
-    lead = .95 if i == 3 else .15
+    lead = .5 if i == 3 else .15
     for j, (p, a, b) in enumerate(g):
         e = min(g[j + 1][1] if j + 1 < len(g) else 99, b + .6)
         out += f"Dialogue: 0,{ts(t0 + lead + a)},{ts(min(t0 + lead + e, t0 + d))},C,,0,0,0,,{p}\n"

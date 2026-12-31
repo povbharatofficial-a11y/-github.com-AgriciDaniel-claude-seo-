@@ -36,6 +36,6 @@ for f, a, g0, g1 in ((73.4, .05, 0, 53), (110, .032, 5, 53), (146.8, .020, 14, 5
 ir = rng.normal(0, 1, (int(2.4 * SR), 2)) * np.exp(-np.arange(int(2.4 * SR)) / SR * 2.3)[:, None]; rev = lambda b, g: b + g * np.stack([fftconvolve(b[:, c], ir[:, c])[:N] for c in (0, 1)], 1); fx = rev(fx, .010); mus = rev(mus, .010)
 fade = (np.clip(t / .04, 0, 1) * np.clip((ST[-1] - t) / 1.0, 0, 1))[:, None]; only = np.tanh(fx * fade * 1.7) * .88; sf.write(here / 'sound/effects.wav', only, SR)
 v = np.zeros(N)
-for i in range(7): a, sr = sf.read(here / f'scenes/{i + 1:03}.wav'); a = np.interp(np.arange(0, len(a) / sr, 1 / SR), np.arange(len(a)) / sr, a); k = int((ST[i] + (.95 if i == 2 else .15)) * SR); a = a[:N - k]; v[k:k + len(a)] += a
-v *= .86 / np.abs(v).max(); e = np.sqrt(fftconvolve(v ** 2, np.ones(SR // 4) / (SR // 4), 'same').clip(0)); duck = fftconvolve(1 - .62 * np.clip(e / .06, 0, 1), np.ones(int(.25 * SR)) / int(.25 * SR), 'same')
+for i in range(7): a, sr = sf.read(here / f'scenes/{i + 1:03}.wav'); a = np.interp(np.arange(0, len(a) / sr, 1 / SR), np.arange(len(a)) / sr, a); k = int((ST[i] + (.5 if i == 2 else .15)) * SR); a = a[:N - k]; v[k:k + len(a)] += a
+v *= .86 / np.abs(v).max(); e = np.sqrt(fftconvolve(v ** 2, np.ones(SR // 4) / (SR // 4), 'same').clip(0)); duck = fftconvolve(1 - .84 * np.clip(e / .06, 0, 1), np.ones(int(.25 * SR)) / int(.25 * SR), 'same')
 sf.write(here / 'sound/mix.wav', np.tanh((np.tanh(fx * 1.2) * .62 + mus * 1.5) * fade * duck[:, None] + v[:, None]) * .93, SR); print('ok', N / SR)

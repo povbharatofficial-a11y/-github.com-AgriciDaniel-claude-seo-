@@ -1,25 +1,25 @@
-"""Hindi voiceover with Svara-TTS v1 (open, Apache-2.0, trained on Indian studio speech).
-  python speak.py make OUT SEED     every line -> OUT/<id>-SEED.wav   (needs llama-cpp-python, snac, torch and svara-tts-v1 GGUF as $SVARA)
+"""Hindi voiceover with Veena (maya-research, open, Apache-2.0), voice "agastya".
+  python speak.py make OUT SEED     every line -> OUT/<id>-SEED.wav   (needs llama-cpp-python, snac, torch and the Veena GGUF as $VEENA)
   python speak.py fit OUT           joins the picked takes -> scenes/00N.wav and scenes/00N.words.json
 To use your own voice (for example an ElevenLabs export), put 001.wav ... 007.wav in scenes/ instead."""
 import json, os, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
-here = Path(__file__).resolve().parent; SHOTS = [5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4]; LEAD = [.15, .15, .95, .15, .15, .15, .15]; SR = 48000
+here = Path(__file__).resolve().parent; SHOTS = [5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4]; LEAD = [.15, .15, .50, .15, .15, .15, .15]; SR = 48000; GAPS = [.18, .35, .18, .32, 0, 0, .62]
 LINES = {'1x': 'इकत्तीस दिसंबर, कश्मीर की गुरेज़ घाटी।', '1c': 'और एक पूरा गाँव, बर्फ़ की चपेट में।', '2a': 'ये है तुलैल इलाके का जीजी शेख गाँव।', '2b': 'भारी बर्फ़बारी से, करीब एक हफ़्ते से दुनिया से कटा हुआ।', '3a': 'अधिकारियों के मुताबिक, अट्ठाईस शव मिले हैं।', '3b': 'पंद्रह घायल, और दर्जनों लापता।', '3c': 'मुख्यमंत्री को आशंका है, संख्या साठ के करीब हो सकती है।', '4a': 'बचाव आसान नहीं है।', '4b': 'रास्ते बंद हैं, और मौसम ख़राब।', '4c': 'चिनूक हेलीकॉप्टर भी पास नहीं जा सके, क्योंकि उनकी तेज़ हवा से, दूसरा एवलांच आ सकता है।', '5a': 'फिर भी, स्थानीय लोग, पुलिस और बी आर ओ मिलकर, घायलों को निकालने में जुटे हैं।', '6a': 'इससे पहले, छब्बीस से उनतीस दिसंबर के बीच भी, गुरेज़ में एवलांच से ग्यारह लोगों की जान गई थी।', '7a': 'पहाड़ों में हैं, तो एवलांच की चेतावनी को हल्के में मत लीजिए।', '7b': 'गुरेज़ के लोगों के लिए, एक दुआ।'}
-PICK = {'1x': 3}   # line -> seed; anything not listed uses seed 1
+PICK = {'2a': 2, '5a': 2, '3b': 3, '3c': 4, '7a': 3}   # line -> seed; anything not listed uses seed 1
 
 def make(out, seed):
     import torch; from llama_cpp import Llama; from snac import SNAC
-    L = Llama(os.environ['SVARA'], n_ctx=2048, n_threads=4, verbose=False); D = SNAC.from_pretrained('hubertsiuzdak/snac_24khz').eval()
+    L = Llama(os.environ['VEENA'], n_ctx=2048, n_threads=4, verbose=False); D = SNAC.from_pretrained('hubertsiuzdak/snac_24khz').eval()
     for k, x in LINES.items():
         L.set_seed(seed); o = []
-        for t in L.generate([128259] + L.tokenize(f'Hindi (Male): {x} <clear>'.encode(), add_bos=True, special=False) + [128009, 128260], temp=.6, top_p=.8, top_k=0, repeat_penalty=1.1, reset=True):
-            if t == 128258 or len(o) > 1300: break
+        for t in L.generate([128259] + L.tokenize(f'<spk_agastya> {x}'.encode(), add_bos=False, special=True) + [128260, 128261, 128257], temp=.4, top_p=.9, top_k=0, repeat_penalty=1.05, reset=True):
+            if t in (128258, 128262) or len(o) > 1300: break
             o.append(t)
         c = [t - 128266 for t in o if t >= 128266]; A, B, C = [], [], []
         for i in range(0, len(c) // 7 * 7, 7): q = [c[i + j] - 4096 * j for j in range(7)]; A.append(q[0]); B += [q[1], q[4]]; C += [q[2], q[3], q[5], q[6]]
-        with torch.inference_mode(): sf.write(f'{out}/{k}-Male-clear-{seed}.wav', D.decode([torch.tensor(z)[None] for z in (A, B, C)]).squeeze().numpy(), 24000)
+        with torch.inference_mode(): sf.write(f'{out}/{k}-agastya-{seed}.wav', D.decode([torch.tensor(z)[None] for z in (A, B, C)]).squeeze().numpy(), 24000)
 
 def quiet(a, s):
     h = int(.01 * s); e = np.array([np.sqrt((a[i:i + h] ** 2).mean()) for i in range(0, len(a) - h, h)]); return e < .035 * e.max(), h
@@ -32,12 +32,13 @@ def tidy(a, s):
         if k and j < len(q) and j - k > 20: keep[(k + 10) * h:(j - 10) * h] = False
         k = max(j, k + 1)
     b = a[keep]; loud = b[np.abs(b) > .02]; return b * (.13 / np.sqrt((loud ** 2).mean()))
-WARM = 'highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=3500:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=2.5:attack=6:release=120:makeup=1.6,alimiter=limit=0.9'
+WARM = 'highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=3500:t=q:w=1:g=2.5,acompressor=threshold=0.10:ratio=3.5:attack=4:release=110:makeup=2.6,alimiter=limit=0.72:attack=3:release=60:level=disabled'
 def fit(out):
     for n in range(1, 8):
+        GAP = GAPS[n - 1]
         parts, marks, at = [], [], 0.
         for k in [k for k in LINES if k[0] == str(n)]:
-            a, s = sf.read(f'{out}/{k}-Male-clear-{PICK.get(k, 1)}.wav'); a = tidy(a, s); marks.append((k, at, at + len(a) / s)); parts += [a, np.zeros(int(.22 * s))]; at += len(a) / s + .22
+            a, s = sf.read(f'{out}/{k}-agastya-{PICK.get(k, 1)}.wav'); a = tidy(a, s); marks.append((k, at, at + len(a) / s)); parts += [a, np.zeros(int(GAP * s))]; at += len(a) / s + GAP
         a = np.concatenate(parts[:-1]); T = len(a) / s; tempo = max(1.0, T / (SHOTS[n - 1] - LEAD[n - 1] - .12)); src = here / f'scenes/{n:03}.src.wav'; dst = here / f'scenes/{n:03}.wav'; sf.write(src, a, s)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-af', f'rubberband=tempo={tempo:.4f}:pitchq=quality:formant=preserved,{WARM}', '-ar', str(SR), '-ac', '1', dst], check=True); src.unlink()
         # word times: share each line out by syllables, then snap the commas to the real pauses
