@@ -1,0 +1,3 @@
+// node make.cjs  ->  ../gurez-thumbnail-4k.png (2160x3840) and ../gurez-thumbnail.jpg (1080x1920)
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch();
+for (const [s, f] of [[2, 'gurez-thumbnail-4k.png'], [1, 'gurez-thumbnail.jpg']]) { const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: s }); await p.goto('file://' + __dirname + '/index.html'); await p.evaluate(() => document.fonts.ready); console.log(await p.evaluate(() => document.fonts.check('800 40px Pop', 'गु'))); await p.screenshot({ path: __dirname + '/../' + f, ...(f.endsWith('jpg') ? { quality: 95 } : {}) }); } await b.close(); })();
