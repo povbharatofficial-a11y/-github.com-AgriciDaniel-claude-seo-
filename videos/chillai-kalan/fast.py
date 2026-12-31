@@ -1,8 +1,8 @@
-"""Draws the fast cut: every shot re-timed with motion-compensated frames, and zoom or whip transitions between shots.
+"""Draws the fast cut: every shot re-timed with motion-compensated frames, and transitions that zoom or drift from one full picture into the next.
 usage: python fast.py hd_frames work_dir out_dir [every_nth]"""
 import json, math, os, shutil, sys, cv2, numpy as np
 from concurrent.futures import ProcessPoolExecutor
-SRC, WORK, OUT = sys.argv[1:4]; E = json.load(open(WORK + '/edit.json')); SH = E['shots']; N = round(E['end'] * 30); W, H = 1080, 1920; T = 4   # a transition is 2T frames long
+SRC, WORK, OUT = sys.argv[1:4]; E = json.load(open(WORK + '/edit.json')); SH = E['shots']; K = E['speed']; N = round(E['end'] / K * 30); W, H = 1080, 1920; T = 4   # a transition is 2T frames long
 gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
 def src(s, t):
     if s['b'] - s['a'] > 10: return float(np.interp(t, [m[0] for m in E['map']], [m[1] for m in E['map']]))
@@ -22,16 +22,16 @@ def zoomed(A, k, spread): return sum(place(A, k * (1 + spread * j / 6)).astype(n
 def one(n):
     o = f'{OUT}/{n:05d}.jpg'
     if os.path.exists(o): return
-    t = n / 30; i = max(k for k, s in enumerate(SH) if t >= s['t'] - 1e-6); s = SH[i]; j = None
-    if i + 1 < len(SH) and (s['e'] - t) * 30 < T: j = i
-    elif i and (t - s['t']) * 30 < T: j = i - 1
+    t = n / 30 * K; i = max(k for k, s in enumerate(SH) if t >= s['t'] - 1e-6); s = SH[i]; j = None
+    if i + 1 < len(SH) and (s['e'] - t) * 30 / K < T: j = i
+    elif i and (t - s['t']) * 30 / K < T: j = i - 1
     if j is None: A, k = frame(s, t); F = place(A, k) if k != 1 else A
     else:
-        a, b = SH[j], SH[j + 1]; u = ((t - b['t']) * 30 + T) / (2 * T); e = u * u * (3 - 2 * u); v = 4 * u * (1 - u); (A, ka), (B, kb) = frame(a, t), frame(b, t); kind = j % 3
+        a, b = SH[j], SH[j + 1]; u = ((t - b['t']) * 30 / K + T) / (2 * T); e = u * u * (3 - 2 * u); v = 4 * u * (1 - u); (A, ka), (B, kb) = frame(a, t), frame(b, t); kind = j % 3
         if kind == 0: X = zoomed(A, ka * (1 + .7 * e), .16 * v); Y = zoomed(B, kb * (1.35 - .35 * e), .12 * v)
-        else:
-            m = int(1 + 170 * v); d = e; hor = kind == 1; L = W if hor else H; X = place(A, ka, *((-L * d, 0) if hor else (0, -L * d))); Y = place(B, kb, *((L * (1 - d), 0) if hor else (0, L * (1 - d))))
-            c = np.clip(((gx if hor else gy) - L * (1 - d)) / 60 + .5, 0, 1)[..., None]; Z = X * (1 - c) + Y * c; Z = cv2.blur(Z.astype(np.float32), (m, 1) if hor else (1, m)); X = Y = Z
+        elif kind == 1: X = zoomed(A, ka * (1 + .12 * e), .06 * v); Y = zoomed(B, kb * (1.3 - .3 * e), .1 * v)
+        else:   # both pictures drift the same way and melt together: the frame is never split
+            m = int(1 + 70 * v); X = cv2.blur(place(A, ka * (1 + .16 * e), -90 * e), (m, 1)).astype(np.float32); Y = cv2.blur(place(B, kb * (1.16 - .16 * e), 90 * (1 - e)), (m, 1)).astype(np.float32)
         F = X * (1 - e) + Y * e
     cv2.imwrite(o + '.tmp.jpg', np.clip(F, 0, 255).astype(np.uint8), [1, 96]); os.rename(o + '.tmp.jpg', o)
 if __name__ == '__main__':

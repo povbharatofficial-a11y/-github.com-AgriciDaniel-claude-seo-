@@ -1,6 +1,6 @@
 # Chillai Kalan 3D reel
 
-71 second vertical reel (1080x1920, 30 fps) about Kashmir's 40 coldest days. Every picture is modelled and rendered in Blender (Cycles); no photo appears in it. One Hindi narrator with a short wait at each change of sentence, captions lit word by word, and zoom or whip transitions. The shots are rendered as a 71 second take and re-timed to the voice.
+59 second vertical reel (1080x1920, 30 fps) about Kashmir's 40 coldest days. Every picture is modelled and rendered in Blender (Cycles); no photo appears in it. One Hindi narrator with a short wait at each change of sentence, captions lit word by word, and soft zoom and drift transitions. The shots are rendered as a 71 second take and re-timed to the voice, and the whole plan plays 1.2 times faster at natural pitch.
 
 | Part | File |
 | --- | --- |
@@ -21,9 +21,9 @@
 2. In a work folder: run `blender/assets.py`, put the MPFB add-on in Blender's user extensions and unpack the MakeHuman system assets (CC0) in `mp/data`.
 3. `CK_WORK=<work> python blender/scenes.py film 720 s01` for each shot `s01`-`s25`, then `python blender/mapshot.py film 720`.
 4. `python blender/frames.py <work>/fr <work>/fin <work>/mappos.json`
-5. `python onevoice.py narration.wav <work>/fast`, `python cut.py <work>/fast/one.wav <work>/fast` (the narration recording is not in the repository), then `python audio.py <work>/fast mix.wav`
+5. `python onevoice.py narration.wav <work>/fast`, `python cut.py <work>/fast/one.wav <work>/fast 1.2` (the narration recording is not in the repository), then `python audio.py <work>/fast mix.wav`
 6. `python fast.py <work>/fin <work>/fast <work>/ff`
-7. `FRAMES=<work>/ff OUT=<out> DUR=70.7333 node render.mjs video 4`, then join picture and `mix.wav` with ffmpeg
+7. `FRAMES=<work>/ff OUT=<out> DUR=58.9333 node render.mjs video 4`, then join picture and `mix.wav` with ffmpeg
 
 ## Sources
 
