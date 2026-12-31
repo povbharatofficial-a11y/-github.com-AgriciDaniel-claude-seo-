@@ -10,5 +10,5 @@ for j, f in enumerate(seq + into[X:]): shutil.copy(f, f'{o}/{j:04d}.jpg')
 for j in range(X):  # short dissolve in the dark doorway
     q = (j + 1) / (X + 1); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', seq[k - X + j], '-i', into[j], '-filter_complex', f'[0][1]blend=all_expr=A*{1 - q}+B*{q}', '-q:v', '2', f'{o}/{k - X + j:04d}.jpg'], check=True)
 o = fresh('day')
-for j in range(60): shutil.copy(f'{h}/A/{j + 8:04d}.jpg', f'{o}/{j:04d}.jpg')
+for j in range(66): shutil.copy(f'{h}/A/{j + 8:04d}.jpg', f'{o}/{j:04d}.jpg')
 json.dump({x: len(os.listdir(f'{d}/{x}')) for x in os.listdir(d) if os.path.isdir(f'{d}/{x}')}, open(f'{d}/counts.json', 'w')); print(len(os.listdir(f'{d}/opening')), 'opening frames')

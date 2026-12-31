@@ -18,6 +18,8 @@ AI-generated clips (church shots guided by reference photos) cut to the same voi
 - Sound: EQ and compress the voice, `python audio.py voice-clear.wav mix-clear.wav clear`, then `python lead.py mix-clear.wav mix-v3.wav`
 - The people are fictional and the pictures are AI-generated
 
-### HD version (in progress)
+### HD version
 - `hd.py` sharpens each clip, `hdframes.sh` turns the result into 60 fps shots, then `opening.py <hd> <frames>`
 - The reel now has two seconds of flight before the voice: render with `DUR=59.4`
+- New voice: `retime.py` trims pauses, lifts the tempo a little and writes `timing.js`, which moves captions, cuts and sounds to the new words
+- Sound: `python audio.py voice-raju-clear.wav mix-raju.wav clear timing.js`, then `lead.py`; render with `DUR` set to the length of the result

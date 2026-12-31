@@ -1,13 +1,17 @@
 """Music bed and sound effects made from numbers (nothing to license), mixed under the voice.
-usage: python audio.py voice.wav out.wav [clear]   (clear: voice well in front, quieter music)"""
-import sys, wave, numpy as np
-SR = 44100; DUR = 57.4; N = int(SR * DUR); t = np.arange(N) / SR; rng = np.random.default_rng(4); fx = np.zeros((N, 2)); mus = np.zeros((N, 2))
+usage: python audio.py voice.wav out.wav [clear] [timing.js]   (clear: voice well in front, quieter music; timing.js moves the sounds to a new recording)"""
+import sys, re, json, wave, numpy as np
+_J = next((open(a).read() for a in sys.argv if a.endswith('.js')), ''); P = np.array(json.loads(re.search(r'PAIRS = (.*?);', _J)[1])) if _J else np.array([[0., 0.], [99., 99.]])
+M = lambda x: float(np.interp(x, [0, *P[:, 0]], [0, *P[:, 1]]) + max(0, x - P[-1, 0]))
+SR = 44100; DUR = float(re.search(r'END = ([\d.]+)', _J)[1]) if _J else 57.4; N = int(SR * DUR); t = np.arange(N) / SR; rng = np.random.default_rng(4); fx = np.zeros((N, 2)); mus = np.zeros((N, 2))
 def band(x, lo, hi):
     f = np.fft.rfftfreq(len(x), 1 / SR); X = np.fft.rfft(x); X *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4); y = np.fft.irfft(X, len(x)); return y / (np.abs(y).max() + 1e-9)
 def env(a, b, i=.4, o=.4): return np.clip((t - a) / i, 0, 1) * np.clip((b - t) / o, 0, 1)
 def add(buf, at, y, g=1, pan=0):
+    if buf is fx: at = M(at)
     s = max(0, int(at * SR)); y = y[: N - s]; buf[s:s + len(y), 0] += y * g * (1 - max(0, pan)); buf[s:s + len(y), 1] += y * g * (1 + min(0, pan))
 def bed(a, b, lo, hi, g, wob=0, **k):
+    a, b = M(a), M(b)
     for c in (0, 1): fx[:, c] += band(rng.normal(size=N), lo, hi) * env(a, b, **k) * g * (1 + wob * np.sin(2 * np.pi * .23 * t + c * 1.4 + np.sin(t * .7)))
 def whoosh(at, d=.7, g=.3, lo=300, hi=3800):
     n = int(d * SR); x = np.linspace(0, 1, n); y = band(rng.normal(size=n), lo, hi) * np.sin(np.pi * x ** 1.6) ** 2; add(fx, at - d * .62, y * (1 - x * .5), g, -.2); add(fx, at - d * .62, y * x, g * .6, .3)
@@ -26,7 +30,7 @@ bed(8.4, 14, 220, 1500, .06, .5); bed(14, 18.9, 250, 1600, .05, .6); bed(23.3, 2
 for c in (2.2, 4.0, 5.8, 8.4, 10.12, 14.03, 16.1, 18.93, 21.13, 23.33, 25.5, 30.2, 33.2, 35.15, 37.7, 41.55, 43.55, 47.05, 49.05, 50.45): whoosh(c, .5, .26)
 for a, g in ((.05, .7), (4.4, .5), (12.95, .4), (18.3, .85), (28.8, .6), (32.3, .5), (39.45, .9), (49.1, .8), (54.5, .7)): hit(a, g)
 for k in range(5): # knocking on the pulpit
-    x = np.arange(int(.12 * SR)) / SR; add(fx, .35 + k * .37, np.sin(2 * np.pi * 150 * x) * np.exp(-45 * x), .3)
+    x = np.arange(int(.12 * SR)) / SR; add(fx, (2.5 if _J else .35) + k * .37, np.sin(2 * np.pi * 150 * x) * np.exp(-45 * x), .3)
 for a in (8.9, 10.5, 14.15, 16.1, 19.1, 21.2, 24.4, 27.65, 34.05, 35.7, 38.85, 40.2, 44.3, 47.1, 50.7): pop(a)
 for a in (24.4, 25.1, 27.7, 28.4, 41.0, 51.0, 51.9, 54.5): bell(a, 294 if int(a * 10) % 2 else 247, .17)
 claps(17.6, 18.9); claps(27.7, 30.1, .06); claps(39.5, 41.3, .04)
