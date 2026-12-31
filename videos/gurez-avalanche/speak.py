@@ -5,9 +5,9 @@ To use your own voice (for example an ElevenLabs export), put 001.wav ... 007.wa
 import json, os, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
-here = Path(__file__).resolve().parent; SHOTS = [5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4]; LEAD = [.15, .15, .50, .15, .15, .15, .15]; SR = 48000; GAPS = [.18, .35, .18, .32, 0, 0, .62]
-LINES = {'1x': 'इकत्तीस दिसंबर, कश्मीर की गुरेज़ घाटी।', '1c': 'और एक पूरा गाँव, बर्फ़ की चपेट में।', '2a': 'ये है तुलैल इलाके का जीजी शेख गाँव।', '2b': 'भारी बर्फ़बारी से, करीब एक हफ़्ते से दुनिया से कटा हुआ।', '3a': 'अधिकारियों के मुताबिक, अट्ठाईस शव मिले हैं।', '3b': 'पंद्रह घायल, और दर्जनों लापता।', '3c': 'मुख्यमंत्री को आशंका है, संख्या साठ के करीब हो सकती है।', '4a': 'बचाव आसान नहीं है।', '4b': 'रास्ते बंद हैं, और मौसम ख़राब।', '4c': 'चिनूक हेलीकॉप्टर भी पास नहीं जा सके, क्योंकि उनकी तेज़ हवा से, दूसरा एवलांच आ सकता है।', '5a': 'फिर भी, स्थानीय लोग, पुलिस और बी आर ओ मिलकर, घायलों को निकालने में जुटे हैं।', '6a': 'इससे पहले, छब्बीस से उनतीस दिसंबर के बीच भी, गुरेज़ में एवलांच से ग्यारह लोगों की जान गई थी।', '7a': 'पहाड़ों में हैं, तो एवलांच की चेतावनी को हल्के में मत लीजिए।', '7b': 'गुरेज़ के लोगों के लिए, एक दुआ।'}
-PICK = {'1c': 2, '3a': 3, '3b': 2, '6a': 3, '7a': 2}   # line -> seed; anything not listed uses seed 1
+here = Path(__file__).resolve().parent; SPEED = 1.2; SHOTS = [x / SPEED for x in (5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4)]; LEAD = [.03, .10, .42, .10, .10, .10, .10]; SR = 48000; GAPS = [.10, .22, .18, .25, 0, 0, .40]
+LINES = {'1a': 'गुरेज़ घाटी में एवलांच!', '1b': 'पूरा गाँव बर्फ़ की चपेट में, और हेलीकॉप्टर भी पास नहीं जा सके!', '2a': 'ये है तुलैल इलाके का जीजी शेख गाँव।', '2b': 'भारी बर्फ़बारी से, करीब एक हफ़्ते से दुनिया से कटा हुआ।', '3a': 'अधिकारियों के मुताबिक, अट्ठाईस शव मिले हैं।', '3b': 'पंद्रह घायल, और दर्जनों लापता।', '3c': 'मुख्यमंत्री को आशंका है, संख्या साठ के करीब हो सकती है।', '4a': 'बचाव आसान नहीं है।', '4b': 'रास्ते बंद हैं, और मौसम ख़राब।', '4c': 'चिनूक हेलीकॉप्टर भी पास नहीं जा सके, क्योंकि उनकी तेज़ हवा से, दूसरा एवलांच आ सकता है।', '5a': 'फिर भी, स्थानीय लोग, पुलिस और बी आर ओ मिलकर, घायलों को निकालने में जुटे हैं।', '6a': 'इससे पहले, छब्बीस से उनतीस दिसंबर के बीच भी, गुरेज़ में एवलांच से ग्यारह लोगों की जान गई थी।', '7a': 'पहाड़ों में हैं, तो एवलांच की चेतावनी को हल्के में मत लीजिए।', '7b': 'गुरेज़ के लोगों के लिए, एक दुआ।'}
+PICK = {'3a': 3, '3b': 2, '6a': 3, '7a': 2}   # line -> seed; anything not listed uses seed 1
 
 def make(out, seed):
     # Veena drifts between a male and a female voice from line to line, so every line is spoken as the continuation of one male recording (REF)
@@ -46,7 +46,7 @@ def fit(out):
         parts, marks, at = [], [], 0.
         for k in [k for k in LINES if k[0] == str(n)]:
             a, s = sf.read(f'{out}/{k}-agastya-{PICK.get(k, 1)}.wav'); a = tidy(a, s); marks.append((k, at, at + len(a) / s)); parts += [a, np.zeros(int(GAP * s))]; at += len(a) / s + GAP
-        a = np.concatenate(parts[:-1]); T = len(a) / s; tempo = max(1.0, T / (SHOTS[n - 1] - LEAD[n - 1] - .12)); src = here / f'scenes/{n:03}.src.wav'; dst = here / f'scenes/{n:03}.wav'; sf.write(src, a, s)
+        a = np.concatenate(parts[:-1]); T = len(a) / s; tempo = max(1.18, T / (SHOTS[n - 1] - LEAD[n - 1] - .08)); src = here / f'scenes/{n:03}.src.wav'; dst = here / f'scenes/{n:03}.wav'; sf.write(src, a, s)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-af', f'rubberband=tempo={tempo:.4f}:pitchq=quality:formant=preserved,{WARM}', '-ar', str(SR), '-ac', '1', dst], check=True); src.unlink()
         # word times: share each line out by syllables, then snap the commas to the real pauses
         a, s = sf.read(dst); q, h = quiet(a, s); W = []; P = []; k = 0

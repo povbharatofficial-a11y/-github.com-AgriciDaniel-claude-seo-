@@ -1,7 +1,7 @@
 """Word-timed captions for the voice version.  usage: python captions.py  ->  sound/captions.ass"""
 import json
 from pathlib import Path
-here = Path(__file__).resolve().parent; SHOTS = [5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4]
+here = Path(__file__).resolve().parent; SPEED = 1.2; SHOTS = [x / SPEED for x in (5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4)]
 def ts(x): c = round(x * 100); return f'{c // 360000}:{c // 6000 % 60:02}:{c // 100 % 60:02}.{c % 100:02}'
 out = """[Script Info]
 ScriptType: v4.00+
@@ -15,7 +15,7 @@ Style: C,Noto Sans Devanagari,96,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-PHRASES = """इकत्तीस दिसंबर,|कश्मीर की|गुरेज़ घाटी।|और एक पूरा गाँव,|बर्फ़ की चपेट में।
+PHRASES = """गुरेज़ घाटी में|एवलांच!|पूरा गाँव|बर्फ़ की चपेट में,|और हेलीकॉप्टर भी|पास नहीं जा सके!
 ये है तुलैल इलाके का|जीजी शेख गाँव।|भारी बर्फ़बारी से,|करीब एक हफ़्ते से|दुनिया से कटा हुआ।
 अधिकारियों के मुताबिक,|अट्ठाईस शव मिले हैं।|पंद्रह घायल,|और दर्जनों लापता।|मुख्यमंत्री को|आशंका है,|संख्या साठ के करीब|हो सकती है।
 बचाव आसान नहीं है।|रास्ते बंद हैं,|और मौसम ख़राब।|चिनूक हेलीकॉप्टर भी|पास नहीं जा सके,|क्योंकि उनकी|तेज़ हवा से,|दूसरा एवलांच|आ सकता है।
@@ -27,7 +27,7 @@ for i, d in enumerate(SHOTS, 1):
     W = json.loads((here / f'scenes/{i:03}.words.json').read_text()); g = []; k = 0
     for p in PHRASES[i - 1].split('|'): n = len(p.split()); assert ' '.join(w['word'] for w in W[k:k + n]) == p, p; g.append((p, W[k]['start'], W[k + n - 1]['end'])); k += n
     assert k == len(W)
-    lead = .5 if i == 3 else .15
+    lead = [.03, .10, .42, .10, .10, .10, .10][i - 1]
     for j, (p, a, b) in enumerate(g):
         e = min(g[j + 1][1] if j + 1 < len(g) else 99, b + .6)
         out += f"Dialogue: 0,{ts(t0 + lead + a)},{ts(min(t0 + lead + e, t0 + d))},C,,0,0,0,,{p}\n"

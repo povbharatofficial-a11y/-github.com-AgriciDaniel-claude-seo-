@@ -1,6 +1,7 @@
 """Original sound: wind, slab crack, avalanche rumble, rotor, snow machine, footsteps and a soft low tone. No drums, no hero music.
 usage: python sound.py  ->  sound/effects.wav (no voice, no music) and sound/mix.wav (voice + soft tone + effects)"""
 from pathlib import Path
+import subprocess
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve
 here = Path(__file__).resolve().parent; SR = 48000; SHOTS = [5.3, 6.6, 9.4, 10.6, 6.2, 7.0, 7.4]; ST = np.cumsum([0] + SHOTS); N = int(round(ST[-1] * SR)); t = np.arange(N) / SR; rng = np.random.default_rng(3); fx = np.zeros((N, 2)); mus = np.zeros((N, 2))
@@ -34,8 +35,12 @@ for b in (32.7, 34.1, 35.6, 37.0): x = X(.45); put(fx, .12 * band(nz(.45), 1200,
 for f, a, g0, g1 in ((73.4, .05, 0, 53), (110, .032, 5, 53), (146.8, .020, 14, 53), (174.6, .016, 14, 38), (220, .012, 32, 53), (174.6, .016, 45, 53), (293.7, .007, 45, 53)):
     for c, dt in ((0, .9985), (1, 1.0015)): mus[:, c] += a * np.sin(2 * np.pi * f * dt * t) * (.7 + .3 * np.sin(2 * np.pi * .07 * t + f)) * gate(g0 + 1.5, g1, 1.5)
 ir = rng.normal(0, 1, (int(2.4 * SR), 2)) * np.exp(-np.arange(int(2.4 * SR)) / SR * 2.3)[:, None]; rev = lambda b, g: b + g * np.stack([fftconvolve(b[:, c], ir[:, c])[:N] for c in (0, 1)], 1); fx = rev(fx, .010); mus = rev(mus, .010)
-fade = (np.clip(t / .04, 0, 1) * np.clip((ST[-1] - t) / 1.0, 0, 1))[:, None]; only = np.tanh(fx * fade * 1.7) * .88; sf.write(here / 'sound/effects.wav', only, SR)
+fade = (np.clip(t / .04, 0, 1) * np.clip((ST[-1] - t) / 1.0, 0, 1))[:, None]; only = np.tanh(fx * fade * 1.7) * .88
+# the effects are laid out on the original 52.5 s timeline, then everything is played SPEED times faster (same pitch)
+SPEED = 1.2; M = int(round(N / SPEED))
+def quick(x): sf.write(here / 'sound/q.wav', x * .2, SR, subtype='FLOAT'); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', here / 'sound/q.wav', '-af', f'atempo={SPEED}', '-c:a', 'pcm_f32le', here / 'sound/q2.wav'], check=True); y = sf.read(here / 'sound/q2.wav')[0] * 5; return np.pad(y, ((0, max(0, M - len(y))), (0, 0)))[:M]
+fx, mus, only = quick(fx), quick(mus), quick(only); fade = np.interp(np.arange(M) * SPEED, np.arange(N), fade[:, 0])[:, None]; ST = ST / SPEED; N = M; sf.write(here / 'sound/effects.wav', only, SR)
 v = np.zeros(N)
-for i in range(7): a, sr = sf.read(here / f'scenes/{i + 1:03}.wav'); a = np.interp(np.arange(0, len(a) / sr, 1 / SR), np.arange(len(a)) / sr, a); k = int((ST[i] + (.5 if i == 2 else .15)) * SR); a = a[:N - k]; v[k:k + len(a)] += a
+for i in range(7): a, sr = sf.read(here / f'scenes/{i + 1:03}.wav'); a = np.interp(np.arange(0, len(a) / sr, 1 / SR), np.arange(len(a)) / sr, a); k = int((ST[i] + [.03, .10, .42, .10, .10, .10, .10][i]) * SR); a = a[:N - k]; v[k:k + len(a)] += a
 v *= .86 / np.abs(v).max(); e = np.sqrt(fftconvolve(v ** 2, np.ones(SR // 4) / (SR // 4), 'same').clip(0)); duck = fftconvolve(1 - .84 * np.clip(e / .06, 0, 1), np.ones(int(.25 * SR)) / int(.25 * SR), 'same')
 sf.write(here / 'sound/mix.wav', np.tanh((np.tanh(fx * 1.2) * .62 + mus * 1.5) * fade * duck[:, None] + v[:, None]) * .93, SR); print('ok', N / SR)
