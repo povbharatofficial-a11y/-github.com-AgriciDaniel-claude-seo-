@@ -13,7 +13,7 @@ smin = lambda a, b, k: np.minimum(a, b) - np.maximum(k - np.abs(a - b), 0) ** 2 
 def rx(a): c, s = np.cos(a), np.sin(a); return A([[1, 0, 0], [0, c, -s], [0, s, c]], 'f4')
 def ry(a): c, s = np.cos(a), np.sin(a); return A([[c, 0, s], [0, 1, 0], [-s, 0, c]], 'f4')
 def ik(a, c, l1, l2, pole): a, c = A(a, float), A(c, float); d = c - a; L = min(np.linalg.norm(d), (l1 + l2) * .995); u = d / np.linalg.norm(d); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(max(0, l1 * l1 - x * x)); p = A(pole, float); p = p - u * (p @ u); p /= np.linalg.norm(p); return a + u * x + p * h, a + u * L
-def pose(anim, f):
+def pose(anim, f, long_coat=False):
     w = 2 * np.pi * f; J = {}
     if anim == 'walk':
         lean = .10; hip = A([.012 * np.sin(w), .905 + .018 * np.cos(2 * w), 0.]); yaw = .10 * np.sin(w)
@@ -31,7 +31,7 @@ def pose(anim, f):
         for s in (-1, 1):
             sh = up([s * .195, .465, 0]); 
             if s == 1: hand = up([.24, .20, .36])                                       # torch held forward
-            else: hand = sh + A([-.05, -.50 * np.cos(sw[s]), .52 * np.sin(sw[s]) + .06])
+            else: hand = sh + A([-.05 if not long_coat else -.16, -.50 * np.cos(sw[s]), .52 * np.sin(sw[s]) + .06])
             e, h = ik(sh, hand, .275, .26, [s * .55, -.35, -1]); J['arm', s] = (sh, e, h)
         J['tool'] = ('torch', J['arm', 1][2], ry(yaw) @ rx(.18) @ A([0, 0, 1.]))
     else:
@@ -40,12 +40,14 @@ def pose(anim, f):
         J['tool'] = ('shovel', g0, d)
     return J
 def sculpt(a):
-    style, anim, i, n = a; J = pose(anim, i / n); lo, hi = A([-.62, -.02, -.85]), A([.62, 1.86, 1.25 if anim == 'dig' else .85]); g = [np.arange(l, h, V, dtype='f4') for l, h in zip(lo, hi)]; P = np.stack(np.meshgrid(*g, indexing='ij'), -1); up, B, hip = J['up'], J['B'], J['hip']; D = {}
+    style, anim, i, n = a; J = pose(anim, i / n, style == 'pheran'); lo, hi = A([-.62, -.02, -.85]), A([.62, 1.86, 1.25 if anim == 'dig' else .85]); g = [np.arange(l, h, V, dtype='f4') for l, h in zip(lo, hi)]; P = np.stack(np.meshgrid(*g, indexing='ij'), -1); up, B, hip = J['up'], J['B'], J['hip']; D = {}
     L = (P - hip.astype('f4')) @ B; y = L[..., 1]                        # body space
     long = style == 'pheran'; bulk = {'pheran': 1.08, 'puffer': 1.10, 'parka': 1.04}[style]
     t = cone(L, [0, .03, 0], [0, .40, .005], .150 * bulk, .165 * bulk, 1.16, .86); t = smin(t, cone(L, [-.13, .445, -.005], [.13, .445, -.005], .092 * bulk, .092 * bulk), .10); t = smin(t, cone(L, [0, .44, 0], [0, .57, .015], .085, .066), .06)
     hem = -.50 if long else -.13 if style == 'puffer' else -.26; fl = .245 if long else .172 * bulk; wv = A([0, 0, 0]); kn = (J['leg', -1][1] + J['leg', 1][1]) / 2 - hip; dn = B.T @ A([0, -1., .10 if anim == 'dig' else 0.]); dn /= np.linalg.norm(dn); hv = dn * -hem + (B.T @ A([0, 0, kn[2] * .5])) * (.9 if long else .3)
     s = cone(L, [0, .12, 0], hv * 1.12, .155 * bulk, fl * (1.12 if anim == 'dig' and long else 1), 1.12, 1.0 if long else .88); s = np.maximum(s, -(-(L @ dn.astype('f4')) - hem + (.015 * np.sin(np.arctan2(L[..., 0], L[..., 2]) * 7)))); t = smin(t, s, .05)
+    if long:                                              # the coat drapes over the thighs and knees
+        for sd in (-1, 1): hp, k, an, _ = J['leg', sd]; q = smin(cone(P, hp, k, .125, .105), cone(P, k, k + (an - k) * .45, .105, .10), .04); t = smin(t, np.maximum(q, -(-(L @ dn.astype('f4')) - hem)), .07)
     ang = np.arctan2(L[..., 0], L[..., 2])
     if style == 'puffer': t = t - .011 * np.abs(np.sin(y * 34)) ** .6 + .006
     else: t = t - .008 * np.sin(ang * 6 + 5 * y + 1.3 * np.sin(9 * y)) * np.clip(.30 - y, 0, .5) * 3 - .004 * np.sin(y * 40 + 3 * np.sin(ang * 3)) * (np.abs(y - .15) < .22)
@@ -68,10 +70,10 @@ def sculpt(a):
     if kind == 'shovel':
         D[WOOD] = cone(P, g0 - d * .10, g0 + d * .98, .017, .017); b0 = g0 + d * 1.0; zv = d; xv = np.cross(d, [0, 1, 0]); xv /= np.linalg.norm(xv); yv = np.cross(xv, zv); q = (P - b0.astype('f4')) @ np.stack([xv, yv, zv], 1).astype('f4'); D[METAL] = np.max([np.abs(q[..., 0]) - .125, np.abs(q[..., 1] - 1.6 * q[..., 0] ** 2) - .013, np.abs(q[..., 2] - .14) - .165], 0)
     else: D[METAL] = cone(P, g0 - d * .06, g0 + d * .13, .017, .024)
-    ks = list(D); F = np.stack([D[k] for k in ks]); m = F.min(0); v, f, nn, _ = marching_cubes(m, 0., spacing=(V,) * 3); idx = tuple(np.clip(np.round(v / V).astype(int), 0, A(m.shape) - 1).T); mt = A(ks)[F[(slice(None),) + idx].argmin(0)]
-    gr = np.gradient(m, V); from scipy.ndimage import map_coordinates as mc; no = np.stack([mc(q, (v / V).T, order=1) for q in gr], 1); no /= np.linalg.norm(no, axis=1, keepdims=True) + 1e-9
+    ks = list(D); F = np.stack([D[k] for k in ks]); m = F.min(0); v, f, nn, _ = marching_cubes(m, 0., spacing=(V,) * 3); idx = tuple(np.clip(np.round(v / V).astype(int), 0, A(m.shape) - 1).T); from scipy.ndimage import map_coordinates as mc; mt = A(ks)[np.stack([mc(q, (v / V).T, order=1) for q in F]).argmin(0)]
+    gr = np.gradient(m, V); no = np.stack([mc(q, (v / V).T, order=1) for q in gr], 1); no /= np.linalg.norm(no, axis=1, keepdims=True) + 1e-9
     # darken folds: how much body is just outside the surface
-    occ = np.clip(mc(m, ((v + no * .07) / V).T, order=1, mode='nearest') / .07, 0, 1); tip = g0 + d * (.14 if kind == 'torch' else 0); return (style, anim, i), (v + lo).astype('f4'), (no * 127).astype('i1'), np.stack([mt, (occ * 255)], 1).astype('u1'), f[:, ::-1].astype('u4'), [float(q) for q in tip]
+    occ = np.clip(mc(m, ((v + no * .07) / V).T, order=1, mode='nearest') / .07, 0, 1); tip = g0 + d * (.14 if kind == 'torch' else 0); return (style, anim, i), (v + lo).astype('f4'), (no * 127).astype('i1'), np.stack([mt, (occ * 255)], 1).astype('u1'), f.astype('u4'), [float(q) for q in tip]
 if __name__ == '__main__':
     jobs = [(s, a, i, n) for s, a, n in (('puffer', 'walk', 24), ('pheran', 'walk', 24), ('parka', 'dig', 20), ('puffer', 'dig', 20), ('pheran', 'dig', 20)) for i in range(n)]; meta = {}; buf = bytearray(); preview = len(sys.argv) > 1
     if preview: jobs = [j for j in jobs if j[2] in (3, 13)]
