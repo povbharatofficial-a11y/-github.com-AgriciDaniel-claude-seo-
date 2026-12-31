@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bir Billing in 3D</title>
+<style>
+  @font-face { font-family: Pop; font-weight: 800; src: url(https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/files/poppins-devanagari-800-normal.woff2); unicode-range: U+0900-097F, U+200C-200D; }
+  @font-face { font-family: Pop; font-weight: 800; src: url(https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/files/poppins-latin-800-normal.woff2); unicode-range: U+0000-00FF, U+2013-2022; }
+  html, body { margin: 0; height: 100%; background: #101014; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+scenes/
+sound/
+shots/
+*.mp4
+data/
+__pycache__/

@@ -1,0 +1,26 @@
+"""Sculpts a family scooter like the ones in every hill town (no maker's badge). -> data/scooter.bin/json"""
+import json; from pathlib import Path; import numpy as np
+from scipy.ndimage import map_coordinates as mc; from skimage.measure import marching_cubes
+from people import cone, ell, box, smin, A
+out = Path(__file__).resolve().parent / 'data'; V = .0085
+P = np.stack(np.meshgrid(np.arange(-.44, .44, V, 'f4'), np.arange(-.02, 1.36, V, 'f4'), np.arange(-1.02, .98, V, 'f4'), indexing='ij'), -1); X, Y, Z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(X); Q = np.stack([ax, Y, Z], -1)
+PAINT, SEAT, BLACK, CHROME, LAMP, TAIL, TYRE, PLATE, AMBER = range(9); D = {}
+def put(k, d): D[k] = np.minimum(D.get(k, 9), d)
+tor = lambda c, R, r, w: np.sqrt((np.hypot(Y - c[0], Z - c[1]) - R) ** 2 + (X * r / w) ** 2) - r
+for z in (.64, -.60): put(TYRE, tor((.235, z), .180, .055, .055)); put(CHROME, np.maximum(np.abs(np.hypot(Y - .235, Z - z) - .125) - .012, ax - .045)); a = np.arctan2(Y - .235, Z - z); put(CHROME, np.maximum(np.maximum(np.abs(np.sin(a * 2.5)) * np.hypot(Y - .235, Z - z) - .024, np.hypot(Y - .235, Z - z) - .125), ax - .028)); put(BLACK, np.maximum(np.hypot(Y - .235, Z - z) - .045, ax - .062))
+# rear body: two smooth side panels meeting under the seat, tail lifting up at the back
+b = smin(ell(P, [0, .555, -.40], [.185, .185, .42]), ell(P, [0, .655, -.66], [.120, .095, .24]), .08); b = smin(b, ell(P, [0, .47, -.12], [.155, .16, .17]), .06); b = np.maximum(b, -(Y - .335 - .22 * np.clip(-Z - .55, 0, 1))); b = np.maximum(b, Y - .745 - .05 * np.clip(-Z - .5, 0, 1)); b = b + .004 * np.exp(-((Y - .53 - .10 * (-Z - .4)) / .008) ** 2); put(PAINT, b)
+# floor, front shield with curved edges, front mudguard, head cover
+fl = box(P, [0, .315, .12], [.165, .030, .26], .03); put(PAINT, fl); put(BLACK, box(P, [0, .350, .12], [.13, .006, .22], .005))
+sz = .415 + .16 * np.clip((.62 - Y) / .35, -1, 1) - 1.6 * X ** 2 + .05 * np.clip(Y - .75, 0, 1); w = .20 - .10 * np.clip((Y - .78) / .16, 0, 1) ** 2 - .035 * np.clip((.45 - Y) / .15, 0, 1); sh = np.maximum(np.maximum(np.abs(Z - sz) - .020, ax - w), np.maximum(Y - .93, .30 - Y)); put(PAINT, smin(sh, cone(P, [0, .42, .60], [0, .90, .42], .050, .040), .05)); put(BLACK, box(P, [0, .66, .372], [.13, .17, .02], .015))
+g = np.maximum(np.abs(tor((.235, .64), .215, .062, .075)) - .006, -(Y - .245 + .25 * np.abs(Z - .62))); g = np.maximum(g, .10 - np.hypot(Y - .235, Z - .64)); put(PAINT, np.maximum(smin(ell(P, [0, .44, .60], [.082, .075, .20]), g, .02), -tor((.235, .64), .19, .068, .068)))
+h = smin(ell(P, [0, 1.005, .40], [.150, .072, .095]), ell(Q, [.13, 1.02, .37], [.11, .038, .05]), .05); put(PAINT, h); put(LAMP, np.maximum(ell(P, [0, 1.002, .432], [.098, .050, .072]), .455 - Z)); put(AMBER, ell(Q, [.135, .86, .455], [.040, .022, .022]))
+put(BLACK, cone(Q, [.10, 1.035, .36], [.345, 1.045, .285], .015, .015)); put(BLACK, cone(Q, [.25, 1.043, .315], [.35, 1.045, .283], .021, .021)); put(CHROME, cone(Q, [.24, 1.035, .37], [.35, 1.03, .34], .005, .004)); put(BLACK, cone(Q, [.21, 1.05, .33], [.285, 1.235, .30], .006, .005)); put(BLACK, ell(Q, [.30, 1.265, .30], [.066, .042, .018])); put(CHROME, ell(Q, [.30, 1.265, .287], [.056, .034, .010]))
+s = smin(ell(P, [0, .775, -.18], [.135, .058, .22]), ell(P, [0, .805, -.50], [.128, .058, .27]), .05); s = np.maximum(s, -(Y - .742)); put(SEAT, s + .0025 * (np.abs(ax - .085) < .005)); put(CHROME, cone(Q, [.095, .79, -.62], [.085, .835, -.84], .011, .011)); put(CHROME, cone(P, [-.085, .835, -.84], [.085, .835, -.84], .011, .011))
+put(TAIL, np.maximum(ell(P, [0, .66, -.85], [.085, .042, .055]), Z + .86)); put(AMBER, np.maximum(ell(Q, [.105, .645, -.80], [.036, .028, .065]), Z + .80)); put(BLACK, cone(P, [0, .48, -.78], [0, .30, -.92], .060, .075, 1.2, .25)); put(PLATE, box(P, [0, .45, -.845], [.095, .055, .006], .004)); put(PLATE, box(P, [0, .575, .815], [.09, .035, .005], .004))
+put(CHROME, cone(P, [.135, .22, -.30], [.150, .27, -.80], .032, .042)); put(BLACK, cone(P, [.135, .245, -.48], [.155, .285, -.78], .050, .054)); put(BLACK, box(P, [-.10, .235, -.42], [.045, .075, .24], .04)); put(BLACK, cone(Q, [.075, .235, .64], [.075, .52, .55], .017, .02)); put(CHROME, cone(P, [-.14, .28, -.10], [-.26, .012, -.03], .010, .012)); put(BLACK, cone(Q, [.08, .24, -.60], [.11, .58, -.52], .018, .022))
+PS, NS, LS, FS, base = [], [], [], [], 0
+for k, d in D.items():                                             # every material gets its own clean surface
+    v, f, _, _ = marching_cubes(np.pad(d, 1, constant_values=1), 0.); v = v - 1; g = v.T; no = np.stack([mc(q, g, order=1, mode='nearest') for q in np.gradient(d, V)], 1); no /= np.linalg.norm(no, axis=1, keepdims=True) + 1e-9; PS.append(v * V + A([-.44, -.02, -1.02])); NS.append(no); LS.append(np.full(len(v), k)); FS.append(f + base); base += len(v)
+p, no, lab, f = np.concatenate(PS), np.concatenate(NS), np.concatenate(LS), np.concatenate(FS); p[:, 1] -= p[:, 1].min()
+q = np.zeros((len(p), 4), 'i2'); q[:, :3] = np.round(p * 15000); q[:, 3] = lab; n4 = np.zeros((len(p), 4), 'i1'); n4[:, :3] = no * 127; (out / 'scooter.bin').write_bytes(q.tobytes() + n4.tobytes() + f.astype('u4').tobytes()); json.dump(dict(nv=len(p), nf=len(f)), open(out / 'scooter.json', 'w')); print(len(p), len(f))
