@@ -9,13 +9,13 @@ export const V3 = (...a) => new THREE.Vector3(...a), C3 = (r, g, b) => new THREE
 const tl = new THREE.TextureLoader();
 export const tex = async (f, srgb, rep) => { const t = await tl.loadAsync('data/' + f); t.anisotropy = 8; t.wrapS = t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 export const NZ = await tex('noise.png', 0, 1);
-export const U = { uT: { value: 0 }, uSun: { value: V3(0, 1, 0) }, uSunC: { value: C3(1, 1, 1) }, uFogC: { value: C3(1, 1, 1) }, uFogS: { value: C3(1, 1, 1) }, uFd: { value: .00004 }, uFh: { value: 1 }, uTop: { value: C3(0, 0, 0) }, uLow: { value: C3(0, 0, 0) }, uCl: { value: .5 }, uStar: { value: 0 }, uNight: { value: 0 }, uNz: { value: NZ }, uWind: { value: 1 }, uSnow: { value: 0 }, uHaze: { value: 0 }, uSeas: { value: new THREE.Vector4(0, 0, -1, .5) }, uWet: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 1) } };
+export const U = { uT: { value: 0 }, uSun: { value: V3(0, 1, 0) }, uSunC: { value: C3(1, 1, 1) }, uFogC: { value: C3(1, 1, 1) }, uFogS: { value: C3(1, 1, 1) }, uFd: { value: .00004 }, uFh: { value: 1 }, uTop: { value: C3(0, 0, 0) }, uLow: { value: C3(0, 0, 0) }, uCl: { value: .5 }, uStar: { value: 0 }, uNight: { value: 0 }, uNz: { value: NZ }, uWind: { value: 1 }, uSnow: { value: 0 }, uHaze: { value: 0 }, uSeas: { value: new THREE.Vector4(0, 0, -1, .5) }, uCap: { value: 1e5 }, uWet: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 1) } };
 export const GL = `
-uniform float uT, uFd, uFh, uCl, uStar, uNight, uWind, uSnow, uHaze, uWet; uniform vec4 uSeas, uMist; uniform vec3 uSun, uSunC, uFogC, uFogS, uTop, uLow; uniform sampler2D uNz;
+uniform float uCap, uT, uFd, uFh, uCl, uStar, uNight, uWind, uSnow, uHaze, uWet; uniform vec4 uSeas, uMist; uniform vec3 uSun, uSunC, uFogC, uFogS, uTop, uLow; uniform sampler2D uNz;
 float vn(vec2 p){ return texture2D(uNz, p / 64.).g; }
 float fb(vec2 p){ return texture2D(uNz, p / 64.).r; }
 float h1(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-float SNW(vec3 p){ return uSnow * smoothstep(-uSeas.w, uSeas.w, dot(p.xz, uSeas.xy) - uSeas.z + (fb(p.xz * .03) - .5) * uSeas.w * 1.6); }
+float SNW(vec3 p){ return uSnow * smoothstep(-uSeas.w, uSeas.w, dot(p.xz, uSeas.xy) - uSeas.z + (fb(p.xz * .03) - .5) * uSeas.w * 1.6) + (uCap > 9e4 ? 0. : smoothstep(-260., 260., p.y - uCap + (fb(p.xz * .0031) - .5) * 700. + (fb(p.xz * .021) - .5) * 260.)) * (1. - uSnow); }
 vec3 air(vec3 c, vec3 p){ vec3 v = p - cameraPosition; float d = length(v), h = clamp((p.y + 100.) / 3200., 0., 1.), f = 1. - exp(-pow(d * uFd, 1.12) * mix(1., .30, h) * uFh); f = max(f, uHaze * (1. - exp(-d / 420.)) * exp(-max(p.y - 40., 0.) / 160.)); if (uMist.y > 0.) { float m = exp(-max(p.y - uMist.x, 0.) / uMist.z) * (1. - exp(-d / uMist.w)) * uMist.y; m *= .45 + 1.1 * fb(p.xz * .012 + vec2(uT * .25, p.y * .02)); f = max(f, clamp(m, 0., .96)); } float g = pow(max(dot(v / d, uSun), 0.), 5.); return mix(c, uFogC + uFogS * g, clamp(f, 0., 1.)); }
 `;
 const C = THREE.ShaderChunk;
