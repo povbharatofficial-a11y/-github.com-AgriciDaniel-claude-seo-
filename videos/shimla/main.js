@@ -18,7 +18,7 @@ function words(t) { const ti = (s, y, z, a, b, { fill = '#fff' } = {}) => { if (
   ti('मॉल रोड', 390, 190, S.mall, end('cars'), { fill: YEL }); pl('आम गाड़ियाँ नहीं चलतीं', 340, 66, S.cars, end('foot'), { edge: RED }); ti('बस पैदल!', 390, 180, S.foot, end('gaiety'));
   ti('गेयटी थिएटर', 390, 170, S.gaiety, end('lodge'), { fill: YEL }); pl('1887 से नाटकों का घर', 540, 66, S.y1887, end('lodge'), { edge: E });
   ti('वाइसरीगल लॉज', 310, 150, S.lodge, end('peak'), { fill: YEL }); pl('यहीं हुई बँटवारे पर चर्चा', 430, 58, S.part, end('peak'), { edge: E });
-  ti('जाखू मंदिर', 320, 165, S.peak + .2, end('han'), { fill: YEL }); pl('करीब 8,000 फीट ऊपर', 440, 60, S.peak + .9, end('han'), { edge: E }); ti('108 फीट', 1100, 190, S.han, end('spec'), { fill: YEL }); pl('हनुमान जी की मूर्ति', 1225, 60, S.han + .7, end('spec'), { edge: E });
+  ti('जाखू मंदिर', 320, 165, S.peak + .2, end('han'), { fill: YEL }); pl('करीब 8,000 फीट ऊपर', 440, 60, S.peak + .9, end('han'), { edge: E }); ti('108 फीट', 275, 170, S.han, end('spec'), { fill: YEL });
   ti('चश्मा संभालो!', 330, 160, S.spec, end('monkey')); ti('बंदर!', 330, 210, S.monkey, end('sanj'), { fill: YEL });
   ti('संजौली', 390, 200, S.sanj, end('night'), { fill: '#ff9a5c' }); ti('रात का शिमला', 390, 165, S.night, end('carn'), { fill: ICE }); ti('विंटर कार्निवल', 690, 150, S.carn, end('snow'), { fill: YEL }); ti('बर्फ में शिमला', 390, 165, S.snow, end('fav'), { fill: ICE });
   ti('आपकी फेवरेट', 380, 160, S.fav, end('com')); ti('जगह?', 550, 190, S.fav + .3, end('com'), { fill: YEL }); ti('कमेंट करो', 400, 180, S.com, end('fol')); ti('POV भारत', 400, 190, S.fol, 999, { fill: YEL }); caption(t); }
