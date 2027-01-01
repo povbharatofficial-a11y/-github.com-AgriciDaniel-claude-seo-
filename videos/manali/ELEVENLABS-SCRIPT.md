@@ -4,7 +4,7 @@ The video is 65 seconds. Lines 1 and 2 are one sentence: no gap from 0:00 to 0:0
 
 | Line | Start | End | On screen | Say this |
 |---|---|---|---|---|
-| 1 | 0:00.0 | 0:05.0 | Dive from the snow peaks to Hidimba temple, Mall Road at night, café plate, tunnel exit, sheep | मनाली की बर्फ़ीली चोटियों से सीधे हिडिंबा मंदिर और जगमगाते मॉल रोड तक चलो मेरे साथ, |
+| 1 | 0:00.0 | 0:05.0 | Dive from the snow peaks to Hidimba temple, Mall Road at night, café plate, tunnel exit, sheep | मनाली की बर्फ़ीली चोटियों से सीधे हिडिंबा मंदिर और जगमगाते मॉल रोड तक चलो मेरे साथ |
 | 2 | 0:05.0 | 0:08.4 | Green town turns white | जहाँ पलक झपकते ही हरी घाटी पूरी सफ़ेद हो जाती है। |
 | 3 | 0:08.7 | 0:14.0 | Highway buses at sunrise, then the Beas | सुबह की धूप में हाईवे, और साथ साथ बहती, फ़िरोज़ी ब्यास नदी। |
 | 4 | 0:14.3 | 0:21.0 | Deodars, Hidimba temple, snowfall | देवदारों के बीच, हिडिंबा मंदिर! करीब पौने पाँच सौ साल पुराना। और बर्फ़ गिरे, तो बिल्कुल कहानी जैसा! |
@@ -21,7 +21,7 @@ The video is 65 seconds. Lines 1 and 2 are one sentence: no gap from 0:00 to 0:0
 
 Suggested settings: Multilingual v2, speed 1.15, stability 45, similarity 80.
 
-मनाली की बर्फ़ीली चोटियों से सीधे हिडिंबा मंदिर और जगमगाते मॉल रोड तक चलो मेरे साथ, जहाँ पलक झपकते ही हरी घाटी पूरी सफ़ेद हो जाती है। <break time="0.2s" />
+मनाली की बर्फ़ीली चोटियों से सीधे हिडिंबा मंदिर और जगमगाते मॉल रोड तक चलो मेरे साथ जहाँ पलक झपकते ही हरी घाटी पूरी सफ़ेद हो जाती है। <break time="0.2s" />
 
 सुबह की धूप में हाईवे, और साथ साथ बहती, फ़िरोज़ी ब्यास नदी। <break time="0.2s" />
 
