@@ -1,4 +1,4 @@
-"""Joins the pictures of hook.cjs into the first 150 frames: four moments per frame are averaged, and where two zooms meet one melts into the other.
+"""Joins the pictures of hook.cjs into the first frames: four moments per frame are averaged, and where two zooms meet one melts into the other.
 usage: python hook.py PICTURES_DIR FRAMES_DIR"""
 import json, sys, os, cv2, numpy as np
 from concurrent.futures import ThreadPoolExecutor
