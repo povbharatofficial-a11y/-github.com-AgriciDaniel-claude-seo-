@@ -1,3 +1,3 @@
-// node make.cjs  ->  ../bir-thumbnail-4k.png (2160x3840) and ../bir-thumbnail.jpg (1080x1920). hero.png is one clean frame of the reel
+// node make.cjs  ->  ../manali-thumbnail-4k.png (2160x3840) and ../manali-thumbnail.jpg (1080x1920). hero.png is one clean frame of the reel
 const { chromium } = require('playwright'); (async () => { const b = await chromium.launch();
-for (const [s, f] of [[2, 'bir-thumbnail-4k.png'], [1, 'bir-thumbnail.jpg']]) { const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: s }); await p.goto('file://' + __dirname + '/index.html'); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: __dirname + '/../' + f, ...(f.endsWith('jpg') ? { quality: 95 } : {}) }); } await b.close(); })();
+for (const [s, f] of [[2, 'manali-thumbnail-4k.png'], [1, 'manali-thumbnail.jpg']]) { const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: s }); await p.goto('file://' + __dirname + '/index.html'); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: __dirname + '/../' + f, ...(f.endsWith('jpg') ? { quality: 95 } : {}) }); } await b.close(); })();
