@@ -25,7 +25,7 @@ END = round((en['pov'] + 1.0) * 30) / 30; v = np.zeros(int(SR * END))
 for a, x in seg: i = int(a * SR); x = x[:len(v) - i]; v[i:i + len(x)] += x
 f = lambda p, u=0: 0 if p == 'ridge' and u == 0 else round(st[p] - .09 + (en[p] - st[p]) * u, 3)
 # shots: start, source (v = clip and the seconds used, p = 3D camera move through a still), photographer shown on screen
-SH = [(0, 'p', 'statue1'), (.72, 'v', 'hook1', 1.35, 1.95), (1.02, 'v', 'hook1', 2.1, 3.9), (1.85, 'v', 'hook1', 4.15, 6.3), (2.65, 'v', 'tank', .1, 2.7), (f('tank'), 'v', 'tank', 6.1, 9.9),
+SH = [(0, 'p', 'statue1'), (.8, 'v', 'hook1', 2.15, 3.9), (1.85, 'v', 'hook1', 4.15, 6.3), (2.65, 'v', 'tank', .1, 2.7), (f('tank'), 'v', 'tank', 6.1, 9.9),
       (f('brit'), 'v', 'tank', 9.9, 11.4), (f('old'), 'v', 'tank', 3.25, 5.8), (f('y1864'), 'v', 'mall', .05, 3.0), (f('cap'), 'v', 'mall', 3.0, 4.4), (f('church'), 'v', 'hook1', 2.1, 4.0), (f('y1857'), 'p', 'church'),
       (f('mall'), 'v', 'mall', 4.75, 9.4), (f('gaiety'), 'v', 'mall', 9.7, 14.25), (f('lodge'), 'p', 'lodge'), (f('part'), 'p', 'lodge2'), (f('peak'), 'p', 'temple', '@xplorer.dileep'), (f('han'), 'p', 'statue2'), (f('spec'), 'p', 'monkey1'), (f('monkey'), 'p', 'monkey2'),
       (f('sanj'), 'p', 'sanjauli', '@iamadarsh_c'), (f('night'), 'p', 'night', '@harshchahandee'), (f('night', .55), 'p', 'townhall', '@harshchahandee'), (f('carn'), 'p', 'carnival', '@anamikajhamta'), (f('snow'), 'p', 'snow1', '@aman_perhate'), (f('snow', .5), 'p', 'snow2', '@sulkh'),
