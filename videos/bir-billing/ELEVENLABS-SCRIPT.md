@@ -4,9 +4,9 @@ The video is 60 seconds. Start each line at the time shown and finish it before 
 
 | Line | Start | End | What is on screen | Say this |
 |---|---|---|---|---|
-| 1a | 0:00.0 | 0:00.9 | Tandem runs and jumps off Billing | बीर बिलिंग! |
-| 1b | 0:01.0 | 0:04.1 | Sky full of gliders, solo glider and snow peaks, dive to Bir, snowy jeep, misty forest | कहते हैं, दुनिया की दूसरी सबसे ऊँची पैराग्लाइडिंग साइट! |
-| 1c | 0:04.2 | 0:06.4 | Glider crosses the sun, then the lit-up cafes | पर इसका असली जादू, शाम को शुरू होता है! |
+| 1a | 0:00.0 | 0:00.9 | Leap off the edge, then the whole valley and snow peaks | बीर बिलिंग! |
+| 1b | 0:01.0 | 0:04.1 | Non-stop dive into the cafe table, chai and siddu, zoom out to the pilot, sky full of gliders, snowy jeep | कहते हैं, दुनिया की दूसरी सबसे ऊँची पैराग्लाइडिंग साइट! |
+| 1c | 0:04.2 | 0:06.4 | Misty forest, zoom into the sunset glider, then the lit-up cafes | पर इसका असली जादू, शाम को शुरू होता है! |
 | 2a | 0:06.7 | 0:09.6 | Billing board, canopy opens | सुबह, बिलिंग टॉप। ऊँचाई, चौबीस सौ मीटर। |
 | 2b | 0:09.8 | 0:12.0 | Three running steps, take-off | तीन कदम दौड़ो, और ज़मीन ख़त्म! |
 | 2c | 0:12.2 | 0:15.4 | Your own shoes over the forest, then the valley | पैरों के नीचे घने जंगल, और एक किलोमीटर गहरी घाटी। |

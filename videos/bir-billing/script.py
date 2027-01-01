@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from lines import LINES
 here = Path(__file__).resolve().parent; C = json.loads((here / 'cues.json').read_text()); T = C['lines']; K = list(T); D = C['duration']
-SEEN = {'1a': 'Tandem runs and jumps off Billing', '1b': 'Sky full of gliders, solo glider and snow peaks, dive to Bir, snowy jeep, misty forest', '1c': 'Glider crosses the sun, then the lit-up cafes', '2a': 'Billing board, canopy opens',
+SEEN = {'1a': 'Leap off the edge, then the whole valley and snow peaks', '1b': 'Non-stop dive into the cafe table, chai and siddu, zoom out to the pilot, sky full of gliders, snowy jeep', '1c': 'Misty forest, zoom into the sunset glider, then the lit-up cafes', '2a': 'Billing board, canopy opens',
  '2b': 'Three running steps, take-off', '2c': 'Your own shoes over the forest, then the valley', '3a': 'Dhauladhar appears behind the glider', '3b': 'Slow turn before the snow wall', '4a': 'World Cup: gliders circling together',
  '4b': 'Flying among many gliders, golden sky', '5a': 'Looking straight down on Bir', '5b': 'Terraced fields, tea garden, monastery', '5c': 'Landing by the fence, prayer flags, market', '6a': 'Jeep and walkers, evening light',
  '6b': 'Scooter and haystack, pink sky, the last glider crosses the sun', '7a': 'Cafe lane, neon board', '7b': 'Chai and siddu, A-frame cottages', '8a': 'Two friends watch the gliders', '8b': 'Take-off, then the cafe', '8c': 'Tandem flies into the sunset'}
