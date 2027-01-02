@@ -95,7 +95,7 @@ export async function build(c) { const { scene, light, shadow, look, setTurf, F:
   shot(45.55, ['roghi', 'sut'], (u) => { light('gold', { az: 225, al: 28, ex: .62 }); look(rg(mix(-10, -6, u), mix(-7, -2, u), mix(5.6, 4.2, u)), rg(5, 15, 1.6), 60); shadow(...rg(2, 11, -4), 46); }, 'z');
   shot(46.1, CL, (u, t) => { day({ az: 190, al: 40 }); drive(t - 45); const x = busX(t - 45); look(rd(x + 24 - 5 * u, 32, 7), rd(x + 3, 0, 1), 58); cS(x, 70); }, 'z');
   shot(46.54, ['shiv', 'pil'], (u) => { light('sunset', cloud({ az: 242, al: 9, ex: .74, sc: [4.4, 2.0, .8], cl: 1, mist: [SY - 16, 1.1, 9, 80] })); const e = ease(u); look(sv(geo(28, 92, e), .62 - .35 * e, geo(5, 26, e)), [SX, SY + mix(10.5, 9, e), SZ], 56); sS(54); }, 'z');
-  // --- the opening: one look at Kinner Kailash, then sixteen other places, each joined to the next by a zoom
+  // --- the opening: one look at Kinner Kailash, then sixteen other shots, each joined to the next by a zoom
   OFF = 0; const P_ = (t, sets, f) => shot(t, sets, f, 'h');
   P_(0, ['shiv', 'pil'], (u) => { light('morning', cloud({ az: 150, al: 30, ex: .66 })); look(sv(geo(44, 31, u), .28 - .10 * u, 4 + 2 * u), [SX - .2, SY + 10.4, SZ], 47); sS(34); });
   P_(.72, CL, (u, t) => { day({ az: 190, al: 40 }); drive(t); const x = busX(t); look(rd(x + mix(20, 15, u), mix(24, 17, u), mix(6, 3.6, u)), rd(x + 1, 0, 1.6), 58, -.04); cS(x, 46); });
@@ -105,7 +105,7 @@ export async function build(c) { const { scene, light, shadow, look, setTurf, F:
   P_(2.16, ['yulla'], (u, t) => { day({ az: 70, al: 42 }); yW.tick(t); const a = mix(2.75, 2.45, u); look(yl(geo(104, 66, u), a, geo(78, 46, u)), [LX, LY + 1, LZ], 52); yS_(70); });
   P_(2.58, ['yulla'], (u, t) => { yG(); yW.tick(t); const d = mix(31, 26, u), p = [LX + ca[0] * d + .5, LY + 2.3, LZ + ca[1] * d + .6]; away(yW, [p[0], p[2]], 2.6); look(p, [LX, LY + 3.4, LZ], 60); yS_(); });
   P_(2.94, ['yulla'], (u, t) => { yG(); yW.tick(t); look(yl(mix(24, 21, u), mix(1.5, 1.25, u), 1.4), [LX, LY + 1.7, LZ], 62); yS_(); });
-  P_(3.3, ['chand'], (u, t) => { qL(); qW.tick(t); const a = mix(.85, .55, u); look([QX + 27 * sin(a), qy + mix(10, 8.4, u), QZ + 27 * cos(a)], [QX, qy + 5.8, QZ], 50); });
+  P_(3.3, ['yulla'], (u, t) => { yG(); yW.tick(t); look(yl(mix(40, 27, u), mix(.35, .1, u), mix(17, 9, u)), [LX, LY + 2.2, LZ], 56); yS_(); });
   P_(3.68, ['win'], (u) => { wl(); look([NX - .44 + .08 * u, NY + 1.84, NZ + mix(1.1, .72, u)], [NX - .48, NY + 1.70, NZ - .5], 46); });
   P_(4.16, ['win'], (u) => { wl(); look([NX + .16 * (1 - u), NY + 1.72, NZ + mix(2.6, 2.1, u)], [NX, NY + 1.78, NZ], 50); });
   P_(4.64, ['win'], (u) => { wl(); look([NX + mix(.66, .48, u), NY + 1.84, NZ + mix(1.35, 1.08, u)], [NX + .50, NY + 1.68, NZ - .5], 50); });
