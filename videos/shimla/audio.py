@@ -25,8 +25,9 @@ for k in range(4): bell(S['peak'] + .2 + k * .8, 1180, .05, 1.8)
 for k in range(12): step(S['foot'] + k * .16, .07, (-1) ** k * .3)
 for a in (S['walk'], S['tank'] + 1.2, S['brit'], S['y1864'] + .5, S['cars'], S['y1887'], S['part'], S['peak'] + .9, S['han'] + .7, S['monkey']): pop(a, .1)
 for a, f in ((S['night'], 1175), (S['night'] + .3, 1568), (S['night'] + .6, 1318), (S['carn'] + .2, 1175), (S['carn'] + .5, 1480), (S['snow'] + .2, 1318), (S['com'], 1175)): chime(a, f)
+TP = ED.get('tempo', 1)   # the music's own speed: faster notes, same pitch
 # music: santoor, plucked bass, warm strings, bamboo flute, tabla and shaker at 120 bpm, in a real hall reverb; it always plays at its own speed
-beat = .5; bar = 2.; ch = [(146.83, 220, 293.66, 349.23, 440), (116.54, 174.61, 233.08, 293.66, 349.23), (130.81, 196, 261.63, 329.63, 392), (110, 164.81, 220, 277.18, 329.63)]; pat = [0, 2, 4, 3, 1, 3, 4, 2]; send = np.zeros((N, 2)); calm = lambda a: S['tank'] < a * K < S['y1864']
+beat = .5 / TP; bar = 2. / TP; turn = 4 * bar; ch = [(146.83, 220, 293.66, 349.23, 440), (116.54, 174.61, 233.08, 293.66, 349.23), (130.81, 196, 261.63, 329.63, 392), (110, 164.81, 220, 277.18, 329.63)]; pat = [0, 2, 4, 3, 1, 3, 4, 2]; send = np.zeros((N, 2)); calm = lambda a: S['tank'] < a * K < S['y1864']
 def play(at, y, g, pan=0, wet=.3): add(mus, at, y, g, pan); add(send, at, y, g * wet, -pan * .5)
 def santoor(at, f, g, pan):
     x = X(1.6); y = sum(sum(np.sin(2 * np.pi * f * d * h * (1 + .0003 * h * h) * x + h) * np.exp(-(2 + 1.5 * h) * x) / h ** 1.25 for h in range(1, 7)) for d in (.9985, 1.0015)); play(at, y * np.minimum(1, x / .003), g * .4, pan, .5)
@@ -54,10 +55,10 @@ for b in range(int(DUR / bar) + 1):
     if not soft:
         for k in range(8): x = X(.07); play(a + k * beat / 2, band(rng.normal(size=len(x)), 5000, 13000) * np.exp(-60 * x) * np.minimum(1, x / .006), .022 if k % 2 else .012, -.35, .1)
 tune = [(0, 587.33, 1.4), (1.5, 698.46, .45), (2, 659.25, .9), (3, 587.33, .9), (4, 466.16, 1.4), (5.5, 523.25, .45), (6, 587.33, 1.8), (8, 523.25, 1.4), (9.5, 587.33, .45), (10, 659.25, .9), (11, 523.25, .9), (12, 440, 1.4), (13.5, 554.37, .45), (14, 659.25, 1.8)]
-for r in range(int(DUR / 8) + 1):
-    if r % 2 == 0 or calm(r * 8 + 2):
+for r in range(int(DUR / turn) + 1):
+    if r % 2 == 0 or calm(r * turn + bar):
         for q, f, d in tune:
-            if r * 8 + q * beat + d * beat < last: flute(r * 8 + q * beat, f, d * beat + .08, .05)
+            if r * turn + q * beat + d * beat < last: flute(r * turn + q * beat, f, d * beat + .08, .05)
 for j, f in enumerate((73.42, 146.83, 220, 293.66, 349.23, 440)): santoor(last + j * .05, f * (2 if j else 1), .16, (-1) ** j * .4); strings(last, f, DUR - last, .02, (-1) ** j * .4)
 tabla(last, 'ge', .35); bass(last, 73.42, 1.6, .22)
 n = int(1.9 * SR); x = np.arange(n) / SR
