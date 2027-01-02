@@ -17,13 +17,13 @@ def chime(at, f, g=.07): x = X(2.2); add(fx, at, sum(a * np.sin(2 * np.pi * f * 
 def bell(at, f, g, d=3.2): x = X(d); add(fx, at, sum(a * np.sin(2 * np.pi * f * h * x) * np.exp(-x * q) for h, a, q in ((.5, .5, .9), (1, 1, 1.2), (1.19, .5, 1.6), (1.5, .35, 2), (2, .5, 2.6), (2.74, .25, 4), (3.76, .15, 6))) * np.minimum(1, x / .002), g, rng.random() * .4 - .2)
 def drop(at, g): x = X(.5); f = 900 + 900 * rng.random(); [add(fx, at + e * .19, np.sin(2 * np.pi * (f * x + 260 * x * x * 4)) * np.exp(-26 * x), g * .5 ** e, (-1) ** e * .4) for e in range(4)]
 S = ED['st']; SH = ED['shots']; end = ED['end']; bed(0, end, 160, 900, .06, .5, i=.1, o=.6); bed(0, S['road'], 400, 3000, .09, .6, i=.1); bed(S['road'], S['peo'], 70, 420, .10, .4); bed(S['peo'], S['chand'], 300, 1500, .05, .8); bed(S['white'], S['raul'], 400, 2600, .10, .8); bed(S['raul'], S['yulla'], 300, 1700, .06, .8); bed(S['yulla'], S['chit'], 300, 1900, .06, .7); bed(S['chit'], S['night'], 500, 4200, .13, .35, i=.3); bed(S['night'], S['ask'], 2200, 5200, .03, .9)
-for i, q in enumerate(SH[1:]): whoosh(q['t'], (.26 if q['t'] < S['road'] - .2 else .46), (.26 if q['t'] < S['road'] - .2 else .24), 300, 5200 if i % 3 else 3000)
-for a, g in [(.02, .85)] + [(q['t'], .34) for q in SH[1:17:2]] + [(S[k], .6) for k in ('name', 'road', 'drop', 'roghi', 'peo', 'chand', 'kalpa', 'feet', 'ling', 'white', 'raul', 'yulla', 'high', 'chit', 'night', 'ask', 'pov')]: hit(a, g)
+for i, q in enumerate(SH[1:]): whoosh(q['t'], (.62 if q['t'] < 11 else .46), (.36 if q['t'] < 11 else .24), 300, 5200 if i % 3 else 3000)
+for a, g in [(.02, .85)] + [(a, .4) for a in (1.5, 3.66, 5.12)] + [(S[k], .6) for k in ('name', 'road', 'drop', 'roghi', 'peo', 'chand', 'kalpa', 'feet', 'ling', 'white', 'raul', 'yulla', 'high', 'chit', 'night', 'ask', 'pov')]: hit(a, g)
 def horn(at, g):
     for k, (f1, f2) in enumerate(((370, 466), (370, 466))): x = X(.26); add(fx, at + k * .32, band(sum(np.sign(np.sin(2 * np.pi * f * x)) for f in (f1, f2)), 250, 2600) * np.minimum(1, x / .01) * np.minimum(1, (.26 - x) / .03), g, .3)
 def engine(a, b, g): x = X(b - a); f = 46 + 10 * x / (b - a); p = 2 * np.pi * np.cumsum(f) / SR; add(fx, a, band(sum(np.sin(p * h + h) / h ** .7 for h in range(1, 9)) + .4 * rng.normal(size=len(x)), 50, 700) * np.sin(np.pi * np.clip(x / (b - a), 0, 1)) ** .6, g)
 def dhol(at, lo, g): x = X(.5); add(fx, at, (np.sin(2 * np.pi * (74 * x + 3 * (1 - np.exp(-20 * x)))) * np.exp(-8 * x) if lo else np.sin(2 * np.pi * 210 * x) * np.exp(-22 * x) * .6) + band(rng.normal(size=len(x)), 300, 3000) * np.exp(-60 * x) * .35, g)
-engine(.7, 1.9, .16); engine(6.9, 9.8, .14); horn(8.7, .035); horn(.95, .03)
+engine(1.25, 2.2, .18); engine(8.0, 10.0, .17); horn(9.3, .035); horn(1.62, .03)
 for k in range(3): bell(.1 + k * .75, 523, .07, 2.4)
 for k in range(3): bell(S['bud'] + .1 + k * .5, 262, .09)
 for k in range(4): bell(S['chand'] + .1 + k * .4, 1180, .05, 1.8)
